@@ -1,0 +1,7 @@
+{
+  "video_name": "example_video.mp4",
+  "video_fps": 30,
+  "video_width": 640,
+  "video_height": 360,
+  "annotations": []
+}
