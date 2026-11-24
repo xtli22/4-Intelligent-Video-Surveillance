@@ -1,0 +1,379 @@
+[33mcommit fcb73aa9f834e532d0ef13741a14481ae3a1e963[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mrefactor/stage0-foundation[m[33m)[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:08:05 2026 +0800
+
+    docs: 更新 transcripts 为已提交状态
+    
+    - git_history.md: 新增 1.1(补提交前存档) / 1.2(10 个提交链)，第三节与第五节改为历史快照与已执行记录
+    - README.md: 前提第 1 条改为"已提交、工作区干净"，改为指向 1.2 节
+    - key_outputs.md / session_export.md: 标注 Git 输出为提交前快照
+    - prompt_01_stage0.md: 更新"从未提交"的风险描述
+
+ transcripts/README.md           |  26 [32m+++++[m[31m----[m
+ transcripts/git_history.md      | 123 [32m+++++++++++++++++++++[m[31m-------------------[m
+ transcripts/key_outputs.md      |   6 [32m++[m
+ transcripts/prompt_01_stage0.md |   6 [32m+[m[31m-[m
+ transcripts/session_export.md   |  13 [32m++++[m[31m-[m
+ 5 files changed, 99 insertions(+), 75 deletions(-)
+
+[33mcommit 33ad796eb80ff6a7fbd5845a6bf007f28f3aa6e1[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:23 2026 +0800
+
+    chore: 添加 YOLOv8n 权重
+    
+    yolov8n.pt 用于离线运行与测试
+
+ yolov8n.pt | Bin [31m0[m -> [32m6549796[m bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+[33mcommit 4262899a9b566ed80311f936090cf46e40354620[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:22 2026 +0800
+
+    docs: 添加改造记录、prompt 存档与 Git 历史说明
+    
+    - transcripts/: 总任务书与阶段 0~4 各阶段 prompt 原文
+    - 关键输出、改动清单、阶段 4 验收报告、会话导出
+
+ transcripts/README.md                   |  51 [32m+++[m
+ transcripts/change_inventory.csv        |  71 [32m++++[m
+ transcripts/git_history.md              | 171 [32m++++++++[m
+ transcripts/key_outputs.md              | 306 [32m++++++++++++++[m
+ transcripts/prompt_00_project_task.md   | 438 [32m++++++++++++++++++++[m
+ transcripts/prompt_01_stage0.md         |  51 [32m+++[m
+ transcripts/prompt_02_stage0_cuda.md    | 111 [32m+++++[m
+ transcripts/prompt_03_stage1.md         | 147 [32m+++++++[m
+ transcripts/prompt_04_stage1_cleanup.md | 122 [32m++++++[m
+ transcripts/prompt_05_stage2.md         | 289 [32m+++++++++++++[m
+ transcripts/prompt_06_stage3.md         | 453 [32m+++++++++++++++++++++[m
+ transcripts/prompt_07_stage4.md         | 541 [32m++++++++++++++++++++++++[m
+ transcripts/prompts.md                  | 699 [32m++++++++++++++++++++++++++++++++[m
+ transcripts/session_export.md           | 263 [32m++++++++++++[m
+ transcripts/stage4_acceptance_report.md | 179 [32m++++++++[m
+ 15 files changed, 3892 insertions(+)
+
+[33mcommit 67d9429e1a43eed93ffcbc4bd3527ee089ef73ce[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:22 2026 +0800
+
+    feat(integration): 主程序接入全链路与双击启动
+    
+    - all_in_one_system: 接入检测/跟踪/事件/告警/性能监控
+    - 事件时间戳改为视频时间轴秒数（frame_index / fps）
+    - stop() 输出 performance.json，报告区分离 allocated/reserved/nvidia-smi
+    - motion_manager: 光流降分辨率 optical_flow_scale=0.5，箭头坐标取整
+    - run_all_in_one.bat: 双击跑摄像头完整版（--enable_tracking --track_device auto）
+    - 含改造前已存在的用户修改：alert/、trajectory/、requirements.txt、bat
+
+ requirements.txt                             |  12 [32m+[m[31m-[m
+ run_all_in_one.bat                           | Bin [31m2416[m -> [32m1357[m bytes
+ src/all_in_one_system.py                     | 730 [32m++++++++++++++++++++++[m[31m-----[m
+ src/models/alert/__init__.py                 |   7 [32m+[m[31m-[m
+ src/models/alert/alert_event.py              |   2 [32m+[m[31m-[m
+ src/models/alert/alert_plugins.py            |   4 [32m+[m[31m-[m
+ src/models/alert/alert_system.py             |   8 [32m+[m[31m-[m
+ src/models/motion/motion_manager.py          |  37 [32m+[m[31m-[m
+ src/models/trajectory/__init__.py            |   7 [32m+[m[31m-[m
+ src/models/trajectory/trajectory_analysis.py |   6 [32m+[m[31m-[m
+ 10 files changed, 645 insertions(+), 168 deletions(-)
+
+[33mcommit 270766b21e34b54618a029b8b8f2dec62baf4261[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:21 2026 +0800
+
+    feat(stage5): 事件评估流程、标注模板与报告生成
+    
+    - event_evaluator: 一对一匹配，类别/空间可选，无数据标记 not_evaluated、分母为零为 N/A
+    - dataset_loader: 标注与预测加载、Alert/Event 转预测记录
+    - run_evaluation/final_report: 评估 CLI 与最终报告输出
+    - data/evaluation: 目录结构、标注模板、标注指南、元数据模板（无真实视频与标注）
+    - tests/test_evaluation.py: 13 项
+
+ data/evaluation/README.md                          |  50 [32m+++++[m
+ data/evaluation/annotations/ANNOTATION_GUIDE.md    |  68 [32m+++++++[m
+ .../annotations/annotation_template.json           |   7 [32m+[m
+ data/evaluation/metadata/README.md                 |  31 [32m++++[m
+ .../metadata/video_metadata_template.json          |  13 [32m++[m
+ data/evaluation/predictions/.gitkeep               |   0
+ data/evaluation/videos/.gitkeep                    |   0
+ src/evaluation/__init__.py                         |  27 [32m+++[m
+ src/evaluation/dataset_loader.py                   |  95 [32m++++++++++[m
+ src/evaluation/event_evaluator.py                  | 203 [32m+++++++++++++++++++++[m
+ src/evaluation/final_report.py                     | 153 [32m++++++++++++++++[m
+ src/evaluation/run_evaluation.py                   | 106 [32m+++++++++++[m
+ tests/test_evaluation.py                           | 201 [32m++++++++++++++++++++[m
+ 13 files changed, 954 insertions(+)
+
+[33mcommit 49f74c8818ff0bf47f502802c541c9c89fbdac44[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:21 2026 +0800
+
+    feat(stage4): 新增性能监控与指标工具
+    
+    - src/monitoring: 分阶段 FPS、延迟均值/P50/P95、CPU/RAM/CUDA 显存采样
+    - src/evaluation/metrics.py: ConfusionMatrix、Precision/Recall/F1/FPR
+    - tests/test_performance.py: 9 项
+
+ src/evaluation/metrics.py             |  73 [32m+++++++++++++++++++[m
+ src/monitoring/__init__.py            |  16 [32m+++++[m
+ src/monitoring/metrics.py             |  90 [32m++++++++++++++++++++++++[m
+ src/monitoring/performance_monitor.py | 113 [32m++++++++++++++++++++++++++++++[m
+ src/monitoring/resource_monitor.py    | 128 [32m++++++++++++++++++++++++++++++++++[m
+ tests/test_performance.py             | 121 [32m++++++++++++++++++++++++++++++++[m
+ 6 files changed, 541 insertions(+)
+
+[33mcommit c5963f9330cc50c74e46c4055fb6b0966ac2bcd1[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:20 2026 +0800
+
+    feat(stage3): 统一告警系统（去重/冷却/截图/JSON/Flask）
+    
+    - src/alerting: Alert、去重冷却、截图、原子写 JSON、后台队列、Flask Blueprint
+    - alert_config.yaml: severity 映射、冷却、空间网格、队列容量、输出目录
+    - templates/index.html: 告警统计与列表展示（含改造前已有的前端改动）
+    - tests/test_alert_system.py: 13 项
+
+ src/alerting/__init__.py     |  21 [32m++[m
+ src/alerting/alert.py        | 147 [32m++++++++++++[m
+ src/alerting/deduplicator.py |  74 [32m++++++[m
+ src/alerting/screenshot.py   |  78 [32m++++++[m
+ src/alerting/store.py        | 157 [32m+++++++++++++[m
+ src/alerting/system.py       | 196 [32m++++++++++++++++[m
+ src/alerting/web.py          |  86 [32m+++++++[m
+ src/config/alert_config.yaml |  38 [32m+++[m
+ templates/index.html         |  68 [32m+++++[m[31m-[m
+ tests/test_alert_system.py   | 548 [32m+++++++++++++++++++++++++++++++++++++++++++[m
+ 10 files changed, 1411 insertions(+), 2 deletions(-)
+
+[33mcommit a3cb0b82de960c3458659963d914094fef82aaad[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:20 2026 +0800
+
+    feat(stage2): 实现五类监控事件规则引擎
+    
+    - src/events: EventEngine、几何工具、五类规则
+    - event_rules.yaml: 像素坐标，含越线方向/入侵白名单/徘徊时长/聚集人数与持续
+    - 明确区分模型支持与需自训练的类别，不伪报枪支烟火
+    - tests/test_event_rules.py: 12 项，含真实 YOLO+ByteTrack+EventEngine
+
+ src/config/event_rules.yaml               |  65 [32m++++[m
+ src/events/__init__.py                    |  27 [32m++[m
+ src/events/event_engine.py                | 182 [32m+++++++++++[m
+ src/events/event_types.py                 |  50 [32m+++[m
+ src/events/geometry.py                    | 118 [32m+++++++[m
+ src/events/rules/__init__.py              |  19 [32m++[m
+ src/events/rules/base_rule.py             |  68 [32m++++[m
+ src/events/rules/gathering_rule.py        | 108 [32m+++++++[m
+ src/events/rules/intrusion_rule.py        |  92 [32m++++++[m
+ src/events/rules/line_crossing_rule.py    | 114 [32m+++++++[m
+ src/events/rules/loitering_rule.py        | 121 [32m++++++++[m
+ src/events/rules/violation_object_rule.py |  93 [32m++++++[m
+ tests/test_event_rules.py                 | 499 [32m++++++++++++++++++++++++++++++[m
+ 13 files changed, 1556 insertions(+)
+
+[33mcommit 537cf6bb2a52f9ce8ce03d0942e820a724e47c4b[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:20 2026 +0800
+
+    feat(stage1): 接入 YOLOv8n 检测与 ByteTrack 跟踪
+    
+    - src/detection/detection_pipeline.py: YOLO 结果转换为统一 Detection
+    - src/tracking/byte_tracker.py: model.track(persist=True) 封装，模型与跟踪器常驻
+    - src/tracking/track_history.py: 历史中心点/时间戳与轨迹清理
+    - tests/test_tracking.py: 10 项，含真实视频 ID 连续性与遮挡恢复
+
+ src/detection/__init__.py           |   7 [32m+[m
+ src/detection/detection_pipeline.py | 134 [32m+++++++++++[m
+ src/tracking/__init__.py            |  14 [32m++[m
+ src/tracking/byte_tracker.py        | 276 [32m++++++++++++++++++++++[m
+ src/tracking/track_history.py       | 196 [32m+++++++++++++++[m
+ tests/test_tracking.py              | 460 [32m++++++++++++++++++++++++++++++++++++[m
+ 6 files changed, 1087 insertions(+)
+
+[33mcommit 62a6e7d8425fd1ac306b008ddef0ef4cc73ee848[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:19 2026 +0800
+
+    feat(stage0): 统一 Detection 数据结构与测试框架
+    
+    - src/core/detection.py: bbox/class_name/confidence/track_id 统一结构，提供 scale()
+    - tests/: 环境、导入、模型加载测试
+    - GPU 验证在独立子进程执行，避免 Ultralytics CPU 模式设置
+      CUDA_VISIBLE_DEVICES=-1 污染 pytest 主进程
+
+ src/core/__init__.py        |   7 [32m++[m
+ src/core/detection.py       | 136 [32m++++++++++++++++++++++[m
+ tests/__init__.py           |   1 [32m+[m
+ tests/conftest.py           | 102 [32m+++++++++++++++++[m
+ tests/test_environment.py   |  57 [32m++++++++++[m
+ tests/test_imports.py       |  57 [32m++++++++++[m
+ tests/test_model_loading.py | 270 [32m++++++++++++++++++++++++++++++++++++++++++++[m
+ 7 files changed, 630 insertions(+)
+
+[33mcommit 6a7633052658eebe75c34fe8b3ea78a8e630d137[m
+Author: xxxL <xxx_lli@163.com>
+Date:   Tue Nov 24 11:06:18 2026 +0800
+
+    chore: 添加 pytest 配置与 .gitignore
+    
+    - pytest.ini: testpaths=tests，避免误收集 test/ 下的手工脚本
+    - .gitignore: 忽略缓存、venv、日志、output、自动生成的 fixture 视频
+
+ .gitignore | 25 [32m+++++++++++++++++++++++++[m
+ pytest.ini | 10 [32m++++++++++[m
+ 2 files changed, 35 insertions(+)
+
+[33mcommit b25963a2a23f972c486b812b4428bf2590e0ec9d[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m
+Author: Zhao Yang <zhaoyangpp@gmail.com>
+Date:   Thu Apr 3 17:05:28 2025 +0800
+
+    first commit
+
+ README.md | 9 [31m---------[m
+ 1 file changed, 9 deletions(-)
+
+[33mcommit efa5e9177dcbe06a97314e786d66086ffd7bd116[m
+Author: Zhao Yang <zhaoyangpp@gmail.com>
+Date:   Thu Apr 3 17:04:11 2025 +0800
+
+    first commit
+
+ README.md | 44 [32m+++[m[31m-----------------------------------------[m
+ 1 file changed, 3 insertions(+), 41 deletions(-)
+
+[33mcommit cba809027e21859f7f0d7ae85a6b8291cd776e05[m
+Author: Zhao Yang <zhaoyangpp@gmail.com>
+Date:   Thu Apr 3 17:00:50 2025 +0800
+
+    first commit
+
+ README.md | 44 [32m+++++++++++++++++++++++++++++++++++++++++[m[31m---[m
+ 1 file changed, 41 insertions(+), 3 deletions(-)
+
+[33mcommit 37d9eb8ccfb762d679b49fc7c3f9a5fc3f2dec27[m
+Author: Zhao Yang <zhaoyangpp@gmail.com>
+Date:   Thu Apr 3 16:56:38 2025 +0800
+
+    first commit
+
+ README.md      | 737 [32m++[m[31m-------------------------------------------------------[m
+ docs/README.md |  22 [31m--[m
+ 2 files changed, 22 insertions(+), 737 deletions(-)
+
+[33mcommit e01ab1e1c424487ce9135f3a391a268665090764[m
+Author: Zhao Yang <zhaoyangpp@gmail.com>
+Date:   Thu Apr 3 16:53:32 2025 +0800
+
+    first commit
+
+ README.md                          | 22 [32m+++[m[31m---------------[m
+ docs/images/ai_architecture.md     | 47 [32m++++++++++++++++++++++++++++++++++++++[m
+ docs/images/ai_architecture_alt.md | 39 [32m+++++++++++++++++++++++++++++++[m
+ 3 files changed, 89 insertions(+), 19 deletions(-)
+
+[33mcommit cbb755443128714dd9f3341ce343b4cb58a254eb[m
+Author: Zhao Yang <zhaoyangpp@gmail.com>
+Date:   Thu Apr 3 16:45:51 2025 +0800
+
+    first commit
+
+ README.md                                     | 748 [32m+++++++++++++++++++++++[m
+ docs/AI_INTEGRATION_GUIDE.md                  | 694 [32m+++++++++++++++++++++[m
+ docs/API_REFERENCE.md                         | 485 [32m+++++++++++++++[m
+ docs/DEVELOPER_GUIDE.md                       | 323 [32m++++++++++[m
+ docs/QUICK_START.md                           | 213 [32m+++++++[m
+ docs/README.md                                |  22 [32m+[m
+ docs/images/architecture.png                  |  90 [32m+++[m
+ docs/images/architecture.svg                  |  90 [32m+++[m
+ requirements.txt                              |  13 [32m+[m
+ run_all_in_one.bat                            | Bin [31m0[m -> [32m2416[m bytes
+ src/__init__.py                               |  11 [32m+[m
+ src/all_in_one_system.py                      | 687 [32m+++++++++++++++++++++[m
+ src/config/__init__.py                        |  60 [32m++[m
+ src/config/notification.json                  |  68 [32m+++[m
+ src/config/rules.json                         | 103 [32m++++[m
+ src/danger_recognizer.py                      | 481 [32m+++++++++++++++[m
+ src/models/__init__.py                        |  17 [32m+[m
+ src/models/alert/__init__.py                  |  25 [32m+[m
+ src/models/alert/alert_event.py               | 314 [32m++++++++++[m
+ src/models/alert/alert_plugins.py             | 397 [32m++++++++++++[m
+ src/models/alert/alert_processor.py           | 303 [32m++++++++++[m
+ src/models/alert/alert_rule.py                | 222 [32m+++++++[m
+ src/models/alert/alert_system.py              | 350 [32m+++++++++++[m
+ src/models/alert/notification_manager.py      | 387 [32m++++++++++++[m
+ src/models/alert/rule_analyzer.py             | 149 [32m+++++[m
+ src/models/behavior/__init__.py               |  18 [32m+[m
+ src/models/behavior/behavior_analysis.py      | 377 [32m++++++++++++[m
+ src/models/behavior/behavior_recognition.py   | 271 [32m+++++++++[m
+ src/models/behavior/behavior_types.py         | 102 [32m++++[m
+ src/models/motion/__init__.py                 |  20 [32m+[m
+ src/models/motion/motion_feature_base.py      |  83 [32m+++[m
+ src/models/motion/motion_features.py          |  19 [32m+[m
+ src/models/motion/motion_history.py           | 279 [32m+++++++++[m
+ src/models/motion/motion_manager.py           | 413 [32m+++++++++++++[m
+ src/models/motion/optical_flow.py             | 300 [32m+++++++++[m
+ src/models/object_detection/__init__.py       |  13 [32m+[m
+ src/models/object_detection/object_tracker.py | 839 [32m++++++++++++++++++++++++++[m
+ src/models/trajectory/__init__.py             |  19 [32m+[m
+ src/models/trajectory/interaction_detector.py | 197 [32m++++++[m
+ src/models/trajectory/trajectory.py           | 180 [32m++++++[m
+ src/models/trajectory/trajectory_analysis.py  |  13 [32m+[m
+ src/models/trajectory/trajectory_manager.py   | 243 [32m++++++++[m
+ src/models/video/__init__.py                  |  15 [32m+[m
+ src/models/video/frame_processor.py           | 295 [32m+++++++++[m
+ src/models/video/video_capture.py             | 479 [32m+++++++++++++++[m
+ src/models/visual_language/__init__.py        |  15 [32m+[m
+ src/models/visual_language/qwen_vl.py         | 377 [32m++++++++++++[m
+ src/models/visual_language/rga.py             | 568 [32m+++++++++++++++++[m
+ src/utils/__init__.py                         |  11 [32m+[m
+ src/utils/frame_validation.py                 | 153 [32m+++++[m
+ src/utils/motion_utils.py                     | 494 [32m+++++++++++++++[m
+ src/utils/preprocessing.py                    | 376 [32m++++++++++++[m
+ templates/index.html                          | 367 [32m+++++++++++[m
+ test/advanced_frame_analysis.py               | 381 [32m++++++++++++[m
+ test/basic_test.py                            |  97 [32m+++[m
+ test/check_system.bat                         |  20 [32m+[m
+ test/connect_modules.py                       | 499 [32m+++++++++++++++[m
+ test/create_test_video.py                     | 158 [32m+++++[m
+ test/fix_encoding.py                          |  93 [32m+++[m
+ test/fix_main_encoding.py                     |  59 [32m++[m
+ test/flexible_system.py                       | 394 [32m++++++++++++[m
+ test/integrate_danger_detection.py            | 414 [32m+++++++++++++[m
+ test/integrated_alert_system.py               | 442 [32m++++++++++++++[m
+ test/integrated_system.py                     | 326 [32m++++++++++[m
+ test/integrated_video_processing.py           | 714 [32m++++++++++++++++++++++[m
+ test/lightweight_motion_system.py             | 504 [32m++++++++++++++++[m
+ test/main.py                                  | 601 [32m++++++++++++++++++[m
+ test/motion_demo.py                           | 198 [32m++++++[m
+ test/motion_manager.py                        | 413 [32m+++++++++++++[m
+ test/motion_video_system.py                   | 223 [32m+++++++[m
+ test/motion_web_system.py                     | 568 [32m+++++++++++++++++[m
+ test/replace_main.py                          |  56 [32m++[m
+ test/run_ai_monitor.bat                       |  25 [32m+[m
+ test/run_danger_monitor.bat                   |  18 [32m+[m
+ test/run_integrated_system.bat                |  13 [32m+[m
+ test/run_lightweight.bat                      |  13 [32m+[m
+ test/run_motion_system.bat                    |  13 [32m+[m
+ test/run_web_motion_system.bat                |  11 [32m+[m
+ test/run_web_motion_system_optimized.bat      |  13 [32m+[m
+ test/simple_main.py                           | 158 [32m+++++[m
+ test/test_alert_system.py                     | 341 [32m+++++++++++[m
+ test/test_behavior_analysis.py                | 401 [32m++++++++++++[m
+ test/test_danger_detection.bat                |   9 [32m+[m
+ test/test_danger_detection.py                 | 486 [32m+++++++++++++++[m
+ test/test_direct_feature.bat                  |   9 [32m+[m
+ test/test_extreme_sensitivity.bat             |   9 [32m+[m
+ test/test_frame_validation.py                 | 130 [32m++++[m
+ test/test_motion.py                           | 134 [32m++++[m
+ test/test_motion_features.py                  | 147 [32m+++++[m
+ test/test_motion_history.py                   | 140 [32m+++++[m
+ test/test_motion_history_simple.py            |  85 [32m+++[m
+ test/test_motion_manager.py                   | 149 [32m+++++[m
+ test/test_object_tracking.py                  | 269 [32m+++++++++[m
+ test/test_optical_flow.py                     | 189 [32m++++++[m
+ test/test_preprocessing.py                    | 269 [32m+++++++++[m
+ test/test_qwen_vl.py                          | 539 [32m+++++++++++++++++[m
+ test/test_rga.py                              | 510 [32m++++++++++++++++[m
+ test/test_video_capture.py                    |   0
+ 98 files changed, 23028 insertions(+)
