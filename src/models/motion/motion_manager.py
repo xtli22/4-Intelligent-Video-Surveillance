@@ -27,9 +27,10 @@ class MotionFeatureManager:
     
     def __init__(self, use_optical_flow=True, use_motion_history=False, 
                  use_background_sub=False, use_contour=True, use_keypoint=False,
-                 optical_flow_method='farneback', use_gpu=False):
+                 optical_flow_method='farneback', use_gpu=False,
+                 optical_flow_scale=0.5):
         """初始化运动特征管理器
-        
+
         Args:
             use_optical_flow (bool): 是否使用光流
             use_motion_history (bool): 是否使用运动历史
@@ -38,6 +39,9 @@ class MotionFeatureManager:
             use_keypoint (bool): 是否使用关键点检测
             optical_flow_method (str): 光流方法 ('farneback', 'sparse', 'dense_pyr_lk')
             use_gpu (bool): 是否使用GPU加速
+            optical_flow_scale (float): 光流计算分辨率缩放比例（0<scale<=1）。
+                光流对分辨率非常敏感，降到半分辨率可显著降低耗时，
+                运动统计（幅度/方向）语义不变；可视化坐标会按比例还原。
         """
         self.use_optical_flow = use_optical_flow
         self.use_motion_history = use_motion_history
@@ -46,6 +50,7 @@ class MotionFeatureManager:
         self.use_keypoint = use_keypoint
         self.optical_flow_method = optical_flow_method
         self.use_gpu = use_gpu
+        self.optical_flow_scale = max(0.1, min(1.0, float(optical_flow_scale)))
         
         # 初始化状态变量
         self.prev_gray = None
@@ -128,24 +133,38 @@ class MotionFeatureManager:
         if self.use_optical_flow and self.prev_gray is not None:
             start_time = time.time()
             if self.optical_flow_method == 'farneback':
-                flow = cv2.calcOpticalFlowFarneback(self.prev_gray, gray, None, **self.farneback_params)
+                # 光流在降分辨率灰度上计算，显著降低耗时（运动统计语义不变）
+                flow_gray = gray
+                flow_prev = self.prev_gray
+                inv_scale = 1.0
+                if self.optical_flow_scale < 1.0:
+                    fh, fw = gray.shape[:2]
+                    fw_s = max(1, int(fw * self.optical_flow_scale))
+                    fh_s = max(1, int(fh * self.optical_flow_scale))
+                    flow_gray = cv2.resize(gray, (fw_s, fh_s))
+                    flow_prev = cv2.resize(self.prev_gray, (fw_s, fh_s))
+                    inv_scale = 1.0 / self.optical_flow_scale
+
+                flow = cv2.calcOpticalFlowFarneback(flow_prev, flow_gray, None, **self.farneback_params)
                 features[FeatureType.OPTICAL_FLOW.value] = flow
-                
+
                 # 计算光流统计信息
                 mag, ang = cv2.cartToPolar(flow[..., 0], flow[..., 1])
                 features['flow_magnitude'] = mag
                 features['flow_angle'] = ang
                 features['flow_mean_magnitude'] = np.mean(mag)
                 features['flow_max_magnitude'] = np.max(mag)
-                
-                # 计算运动矢量
+
+                # 计算运动矢量（坐标按 inv_scale 还原到原图，取整供 OpenCV 绘制）
                 motion_vectors = []
                 step = 16  # 采样步长
-                for y in range(0, gray.shape[0], step):
-                    for x in range(0, gray.shape[1], step):
+                for y in range(0, flow.shape[0], step):
+                    for x in range(0, flow.shape[1], step):
                         fx, fy = flow[y, x]
                         if mag[y, x] > 1.0:  # 只保留显著运动
-                            motion_vectors.append((x, y, fx, fy, mag[y, x]))
+                            motion_vectors.append(
+                                (int(x * inv_scale), int(y * inv_scale),
+                                 float(fx * inv_scale), float(fy * inv_scale), float(mag[y, x])))
                 features['motion_vectors'] = motion_vectors
                 
             elif self.optical_flow_method == 'sparse':

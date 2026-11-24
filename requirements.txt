@@ -1,13 +1,17 @@
-opencv-python>=4.0.0
-numpy>=1.19.0
+numpy==1.26.4
 flask>=2.0.0
 matplotlib>=3.4.0
 pillow>=8.0.0
 tqdm>=4.50.0
 requests>=2.25.0
 scipy>=1.6.0
-opencv-contrib-python>=4.5.5.62
+opencv-contrib-python==4.10.0.84
 scikit-learn>=1.0.2
 imutils>=0.5.4
 pyyaml>=6.0
-python-dateutil>=2.8.2 
+python-dateutil>=2.8.2
+# --- 阶段 0 新增（ByteTrack / 自动化测试 / 性能统计）---
+lapx>=0.5.2            # ByteTrack 线性分配依赖（提供 lap 模块），已有 Windows 预编译 wheel
+pytest>=7.0.0          # 自动化测试框架（若环境已安装则无需重复安装）
+psutil>=5.9.0          # 阶段 4 性能统计用（当前环境已安装）
+# 说明：torch==2.6.0+cu118 与 ultralytics==8.3.0 为环境已装版本，保持不升级

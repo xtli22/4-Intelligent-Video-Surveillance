@@ -6,20 +6,21 @@
 用于管理和处理各类告警事件
 """
 
-from .alert_event import AlertEvent
+from .alert_event import AlertEvent, AlertEventStore
 from .alert_rule import AlertRule
 from .alert_system import AlertSystem
 from .alert_processor import AlertProcessor
-from .alert_plugins import AlertPlugin
+from .alert_plugins import AlertNotifier
 from .notification_manager import NotificationManager
 from .rule_analyzer import RuleAnalyzer
 
 __all__ = [
     'AlertEvent',
+    'AlertEventStore',
     'AlertRule',
     'AlertSystem',
     'AlertProcessor',
-    'AlertPlugin',
+    'AlertNotifier',
     'NotificationManager',
     'RuleAnalyzer'
 ] 

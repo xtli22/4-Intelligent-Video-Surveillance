@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any, Union
 from datetime import datetime
 
-from models.alert_rule import AlertLevel
+from models.alert.alert_rule import AlertLevel
 
 
 @dataclass

@@ -6,14 +6,15 @@
 用于分析和预测运动轨迹
 """
 
-from .trajectory import Trajectory
+from .trajectory import ObjectTrajectory
+# 兼容旧代码中的 Trajectory 名称（实际类名为 ObjectTrajectory）
+Trajectory = ObjectTrajectory
 from .trajectory_manager import TrajectoryManager
-from .trajectory_analysis import TrajectoryAnalyzer
 from .interaction_detector import InteractionDetector
 
 __all__ = [
+    'ObjectTrajectory',
     'Trajectory',
     'TrajectoryManager',
-    'TrajectoryAnalyzer',
     'InteractionDetector'
 ] 
