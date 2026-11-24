@@ -8,28 +8,50 @@
 
 ## 一、核心结论
 
-**阶段 0～5 的全部代码改动都没有提交。**
+**阶段 0～5 的改动已全部提交，共 10 个提交，工作区干净。**
 
-证据：
+补充说明（历史事实）：在上述提交创建之前，改造期间**没有任何提交**，
+`git reflog` 仅有 `clone` 与 `checkout` 两条记录。本节记录的是补提交之后的状态；
+第 1.1 节保留了补提交前的原始证据。
 
-| 检查项 | 实际结果 |
+### 1.1 补提交前的事实（存档）
+
+| 检查项 | 当时结果 |
 |---|---|
 | 当前分支 | `refactor/stage0-foundation` |
-| 分支指向 | `b25963a first commit`（与 `main` 完全相同） |
-| 提交数量（本分支） | 6 个，全部是 2025-04-03 的原始项目导入，提交信息均为 `first commit` |
-| `git reflog` | 只有 2 条：`clone` → `checkout: moving from main to refactor/stage0-foundation` |
+| 分支指向 | `b25963a first commit`（与 `main` 相同） |
+| 提交数量 | 6 个，全部为 2025-04-03 原始导入，信息均为 `first commit` |
 | `git stash list` | 空 |
-| 未提交改动 | 已跟踪文件修改 11 个，未跟踪文件 57 个 |
+| 未提交改动 | 已跟踪修改 11 个，未跟踪 57 个 |
 
-因此：
+因此当时：
 
-- 「代码什么时候修改」→ 只能用**文件最后修改时间**（工作区 mtime）推断，不是提交时间。
-- 「修改了哪些文件」→ 可以完整列出（见第三节）。
-- 「每次提交做了什么」→ **无数据**，改造期间没有任何提交。
+- 「代码什么时候修改」→ 只能靠文件 mtime 推断；
+- 「每次提交做了什么」→ 无数据。
+
+### 1.2 补提交后的提交链
+
+| # | 提交 | 时间 | 说明 | 改动 |
+|---|---|---|---:|---:|
+| 1 | `6a76330` | 2026-11-24 11:06 | chore: 添加 pytest 配置与 .gitignore | 2 文件 +35 |
+| 2 | `62a6e7d` | 2026-11-24 11:06 | feat(stage0): 统一 Detection 数据结构与测试框架 | 7 文件 +630 |
+| 3 | `537cf6b` | 2026-11-24 11:06 | feat(stage1): 接入 YOLOv8n 检测与 ByteTrack 跟踪 | 6 文件 +1087 |
+| 4 | `a3cb0b8` | 2026-11-24 11:06 | feat(stage2): 实现五类监控事件规则引擎 | 13 文件 +1556 |
+| 5 | `c5963f9` | 2026-11-24 11:06 | feat(stage3): 统一告警系统（去重/冷却/截图/JSON/Flask） | 10 文件 +1411 −2 |
+| 6 | `49f74c8` | 2026-11-24 11:06 | feat(stage4): 新增性能监控与指标工具 | 6 文件 +541 |
+| 7 | `270766b` | 2026-11-24 11:06 | feat(stage5): 事件评估流程、标注模板与报告生成 | 13 文件 +954 |
+| 8 | `67d9429` | 2026-11-24 11:06 | feat(integration): 主程序接入全链路与双击启动 | 10 文件 +645 −168 |
+| 9 | `4262899` | 2026-11-24 11:06 | docs: 添加改造记录、prompt 存档与 Git 历史说明 | 15 文件 +3892 |
+| 10 | `33ad796` | 2026-11-24 11:06 | chore: 添加 YOLOv8n 权重 | 1 文件（二进制） |
+
+> 提交时间是**补提交的实际时间**（2026-11-24 11:06），不是代码编写时间。
+> 代码真实修改时间见第四节的文件 mtime 时间线。
+> 如需要，可用 `GIT_AUTHOR_DATE`/`GIT_COMMITTER_DATE` 回填到真实编写时间，
+> 但本次未做，以免制造「历史当时就提交了」的假象。
 
 ---
 
-## 二、现有 Git 历史（全部为原始项目，与阶段 0～5 无关）
+## 二、原始项目历史（2025-04-03，6 个提交）
 
 | 提交 | 时间 | 作者 | 说明 | 改动 |
 |---|---|---|---|---|
@@ -45,7 +67,10 @@
 
 ---
 
-## 三、工作区改动清单（未提交）
+## 三、当时的工作区改动清单（现已全部提交）
+
+> 本节内容为补提交前的快照，用于追溯「改了哪些文件、改了多少」。
+> 现在已经全部进入第一节的 10 个提交，工作区为空。
 
 ### 3.1 已跟踪文件的修改（11 个，合计 +711 / −170 行）
 
@@ -121,51 +146,31 @@
 
 ---
 
-## 五、建议的提交划分（尚未执行，需确认）
+## 五、已执行的提交划分
 
-若要让 Git 历史真实反映阶段成果，可按以下顺序提交（**会把用户原有未提交修改
-一并纳入**，因为无法从工作区中区分哪些行由谁写入）：
+已按阶段创建 10 个提交（哈希与规模见 1.2 节），实际分组如下：
 
-```bash
-# 0. 基线与忽略规则
-git add .gitignore pytest.ini
-git commit -m "chore(stage0): 添加 pytest 配置与 gitignore"
+| # | 提交内容 | 包含路径 |
+|---|---|---|
+| 1 | pytest 配置与忽略规则 | `.gitignore`、`pytest.ini` |
+| 2 | 阶段 0 数据结构与测试框架 | `src/core/`、`tests/__init__.py`、`tests/conftest.py`、`tests/test_environment.py`、`tests/test_imports.py`、`tests/test_model_loading.py` |
+| 3 | 阶段 1 检测与跟踪 | `src/detection/`、`src/tracking/`、`tests/test_tracking.py` |
+| 4 | 阶段 2 五类事件 | `src/events/`、`src/config/event_rules.yaml`、`tests/test_event_rules.py` |
+| 5 | 阶段 3 告警系统 | `src/alerting/`、`src/config/alert_config.yaml`、`templates/index.html`、`tests/test_alert_system.py` |
+| 6 | 阶段 4 性能监控与指标 | `src/monitoring/`、`src/evaluation/metrics.py`、`tests/test_performance.py` |
+| 7 | 阶段 5 评估流程与数据集 | `src/evaluation/`（其余文件）、`data/evaluation/`、`tests/test_evaluation.py` |
+| 8 | 集成与启动 | `src/all_in_one_system.py`、`src/models/motion/motion_manager.py`、`run_all_in_one.bat`、`requirements.txt`、`src/models/alert/`、`src/models/trajectory/` |
+| 9 | 文档记录 | `transcripts/` |
+| 10 | 模型权重 | `yolov8n.pt` |
 
-# 1. 阶段 0：统一数据结构
-git add src/core tests/__init__.py tests/conftest.py tests/test_environment.py tests/test_imports.py tests/test_model_loading.py
-git commit -m "feat(stage0): 统一 Detection 数据结构与测试框架"
+注意事项（如实记录）：
 
-# 2. 阶段 1：检测与跟踪
-git add src/detection src/tracking tests/test_tracking.py
-git commit -m "feat(stage1): 接入 YOLOv8n + ByteTrack 跟踪"
-
-# 3. 阶段 2：五类事件
-git add src/events src/config/event_rules.yaml tests/test_event_rules.py
-git commit -m "feat(stage2): 实现五类监控事件规则引擎"
-
-# 4. 阶段 3：告警系统
-git add src/alerting src/config/alert_config.yaml templates/index.html tests/test_alert_system.py
-git commit -m "feat(stage3): 统一告警（去重/冷却/截图/JSON/Flask）"
-
-# 5. 阶段 4：性能与评估工具
-git add src/monitoring src/evaluation/metrics.py src/evaluation/__init__.py
-git commit -m "feat(stage4): 性能监控与评估指标工具"
-
-# 6. 阶段 5：评估流程与数据集
-git add src/evaluation data/evaluation
-git commit -m "feat(stage5): 事件评估流程、标注模板与最终报告"
-
-# 7. 集成与启动脚本（含用户原有修改）
-git add src/all_in_one_system.py src/models/motion/motion_manager.py run_all_in_one.bat requirements.txt src/models/alert src/models/trajectory
-git commit -m "feat(integration): 主程序集成、双击启动与光流优化"
-
-# 8. 模型权重（如需入库；也可保留不跟踪）
-git add yolov8n.pt
-git commit -m "chore: 添加 yolov8n 权重"
-```
-
-注意：
-
-- 第 7 步包含**改造前就存在的用户修改**，提交前应先确认这些改动是否要一起入库。
-- `output/` 已被 `.gitignore` 忽略，最终报告不会被提交。
-- 本文件只是建议，**未执行任何 `git add` / `git commit`**。
+1. **第 8 个提交包含改造前就存在的用户修改**（`src/models/alert/`、
+   `src/models/trajectory/`、`requirements.txt`、`run_all_in_one.bat`）。
+   工作区无法区分这些行由谁写入，因此一并入库。
+2. **第 5 个提交包含 `templates/index.html` 的改造前改动**，不只是阶段 3 的前端告警展示。
+3. `output/` 被 `.gitignore` 忽略，`output/evaluation/final/` 的 6 份最终报告
+   **没有进入 Git**。如需入库，需在 `.gitignore` 中加 `!output/evaluation/final/`。
+4. 提交时间统一为 2026-11-24 11:06（补提交时间），未回填到真实编写时间。
+5. 未执行 `git reset` / `git checkout` / `git clean`，未改写任何历史提交。
+6. 提交后 `git status` 为空，工作区干净。

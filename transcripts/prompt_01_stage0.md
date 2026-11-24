@@ -43,9 +43,9 @@
 | 7. 新建 `event_rules.yaml` | `src/config/event_rules.yaml`（五类参数骨架，阶段 0 不实现逻辑） | 配置可加载 |
 | 8. pytest 框架 | `pytest.ini`、`tests/conftest.py`、`tests/test_imports.py`、`tests/test_environment.py` | 全部通过 |
 | 9. 真实 GPU 验证 | `tests/test_model_loading.py`：`torch.cuda.is_available()` + 实际 YOLO 推理（子进程隔离，因 Ultralytics 8.3.0 CPU 模式会设 `CUDA_VISIBLE_DEVICES=-1`） | 通过 |
-| 3. 独立分支 | `refactor/stage0-foundation` | 存在（但全程未提交） |
+| 3. 独立分支 | `refactor/stage0-foundation` | 存在（当时未提交，后已补 10 个提交） |
 | 1/2/4/5/10 | 只改新架构调用链；保留视频/光流/Web/截图；未重复安装 lapx/pytest/psutil；按 Ultralytics 8.3.0 API | — |
 
 > 已知与任务书的偏差：任务书第 3 条要求「使用 Git 创建独立分支，避免修改后无法恢复」——
-> 分支已创建，但**阶段 0～5 的改动从未提交**，因此「无法恢复」的风险实际仍然存在。
-> 详见 `git_history.md`。
+> 分支已创建，但**阶段 0～5 的改动当时从未提交**，因此「无法恢复」的风险在改造期间
+> 一直存在。**后续已补建 10 个提交，风险已消除**，详见 `git_history.md` 第 1.2 节。
