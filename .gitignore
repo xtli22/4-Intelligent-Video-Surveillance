@@ -1,0 +1,25 @@
+# Python 字节码与缓存
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# 虚拟环境与 IDE 配置
+venv/
+.idea/
+
+# 运行日志
+*.log
+
+# 运行输出（告警报告、截图、录制视频等）
+output/
+system_output/
+src/system_output/
+tests/fixtures/_e2e_output/
+
+# pytest / 临时基准输出
+*_out.txt
+pytest_full_*.txt
+
+# 测试 fixture 自动生成的视频（tests/conftest.py 会按需重建）
+tests/fixtures/*.avi
