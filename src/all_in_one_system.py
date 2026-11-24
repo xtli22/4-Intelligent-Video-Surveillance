@@ -268,8 +268,12 @@ class AllInOneSystem:
 
     def init_web_server(self):
         """初始化Web服务器"""
-        self.app = Flask(__name__, template_folder='templates')
-
+        self.app = Flask(
+            __name__,
+            template_folder=os.path.abspath(
+                os.path.join(os.path.dirname(__file__), '..', 'templates')
+            )
+        )
         # 注册告警 API（阶段3），不影响原有接口
         if HAS_ALERTS:
             try:
