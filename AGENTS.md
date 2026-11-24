@@ -22,16 +22,13 @@
 
 ## 3. 项目结构
 
-> 以下为**当前仓库的真实结构**，仅作说明。
-> 不要为了对齐示例结构而移动、重命名或删除任何目录/文件。
-
 ```text
 video-surveillance-ai-integration/
-├── AGENTS.md                  # 本文件：项目说明与开发约定
+├── AGENTS.md                  # 项目说明与开发约定
 ├── README.md
 ├── pytest.ini                 # testpaths=tests，排除 test/ 下的旧手工脚本
 ├── requirements.txt
-├── run_all_in_one.bat         # 双击启动完整版（摄像头 + 跟踪）
+├── run_all_in_one.bat         
 ├── yolov8n.pt                 # YOLOv8n 权重
 │
 ├── src/
