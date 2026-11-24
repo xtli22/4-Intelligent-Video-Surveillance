@@ -1,0 +1,65 @@
+# 视频智能监控系统 - 五类事件规则配置（阶段 2）
+# 坐标系统：所有 line / polygon 坐标均为原始视频帧分辨率下的像素坐标，
+# 原点在画面左上角，x 向右增大，y 向下增大。不使用归一化坐标。
+version: 2
+coordinate_system: pixel
+
+# 全局设置
+global:
+  frame_width: 640
+  frame_height: 480
+  alert_cooldown_seconds: 5        # 全局默认告警冷却（各规则可单独覆盖）
+  screenshot_dir: output/event_screenshots
+  screenshot_format: jpg
+  alert_log_dir: output
+
+# 1. 违规物品识别
+violation_object:
+  enabled: true
+  # 要检测的违规物品类别（必须是 COCO-80 支持的类别）
+  classes: [knife, scissors, bottle]
+  min_confidence: 0.5
+  cooldown_seconds: 5
+  # COCO-80 中“可当作违规物品”的类别（模型可直接输出）
+  supported_classes: [knife, scissors, bottle, backpack, suitcase, handbag]
+  # 需要自定义训练模型才能识别的类别（当前未实现，禁止伪装为已支持）
+  unsupported_classes: [gun, fire, smoke]
+
+# 2. 越线检测
+line_crossing:
+  enabled: true
+  line: [[100, 300], [540, 300]]   # 警戒线两端点 [[x1,y1],[x2,y2]]
+  direction: both                  # both / forward / backward
+  target_classes: [person]
+  min_confidence: 0.5
+  cooldown_seconds: 5
+
+# 3. 区域入侵检测
+intrusion:
+  enabled: true
+  polygon: [[100, 100], [540, 100], [540, 380], [100, 380]]  # 多边形顶点
+  target_classes: [person]         # 空列表表示所有类别
+  allow_classes: []                # 允许进入（不触发）的类别
+  min_confidence: 0.5
+  cooldown_seconds: 5
+
+# 4. 徘徊检测
+loitering:
+  enabled: true
+  polygon: [[100, 100], [540, 100], [540, 380], [100, 380]]
+  target_classes: [person]
+  min_confidence: 0.5
+  min_duration_seconds: 10.0       # 最小停留时间
+  max_move_distance_px: 150.0      # 期间允许的最大位移，超过视为正常经过
+  cooldown_seconds: 10
+
+# 5. 人员聚集检测
+gathering:
+  enabled: true
+  polygon: [[0, 0], [640, 0], [640, 480], [0, 480]]
+  target_classes: [person]
+  min_confidence: 0.5
+  min_count: 5                     # 最小聚集人数
+  max_distance_px: 80.0            # 目标间最大距离（聚类半径）
+  min_duration_seconds: 3.0        # 持续时间阈值，抑制单帧误报
+  cooldown_seconds: 10
