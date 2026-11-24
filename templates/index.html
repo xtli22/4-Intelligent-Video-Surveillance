@@ -195,6 +195,11 @@
                         <div class="stat-value" id="alert-count" style="color: #e74c3c;">0</div>
                     </div>
                 </div>
+
+                <div class="stat-box">
+                    <div class="stat-title">事件告警数（统一告警）</div>
+                    <div class="stat-value" id="unified-alert-count" style="color: #e74c3c;">0</div>
+                </div>
                 
                 <div class="stat-box">
                     <div class="stat-title">运行时间</div>
@@ -226,6 +231,7 @@
             const statusDotElement = document.getElementById('status-dot');
             const statusTextElement = document.getElementById('status-text');
             const alertListElement = document.getElementById('alert-list');
+            const unifiedAlertCountElement = document.getElementById('unified-alert-count');
             const startBtn = document.getElementById('start-btn');
             const pauseBtn = document.getElementById('pause-btn');
             const stopBtn = document.getElementById('stop-btn');
@@ -290,6 +296,62 @@
                 }
             }
             
+            // 获取统一告警列表
+            function fetchAlerts() {
+                fetch('/api/alerts?limit=10')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.alerts) {
+                            unifiedAlertCountElement.textContent = data.alerts.length;
+                            renderAlerts(data.alerts);
+                        }
+                    })
+                    .catch(err => {
+                        console.error('获取告警列表失败:', err);
+                    });
+            }
+
+            // 渲染告警列表
+            function renderAlerts(alerts) {
+                alertListElement.innerHTML = '';
+                if (!alerts || alerts.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'alert-item';
+                    empty.textContent = '暂无告警';
+                    alertListElement.appendChild(empty);
+                    return;
+                }
+                alerts.forEach(function(alert) {
+                    const item = document.createElement('div');
+                    item.className = 'alert-item';
+                    item.style.borderLeftColor = severityColor(alert.severity);
+
+                    const typeEl = document.createElement('div');
+                    typeEl.className = 'alert-type';
+                    typeEl.textContent = alert.event_type + ' [' + alert.severity + ']';
+
+                    const timeEl = document.createElement('div');
+                    timeEl.className = 'alert-time';
+                    timeEl.textContent = alert.datetime || '';
+
+                    const descEl = document.createElement('div');
+                    descEl.className = 'alert-desc';
+                    const ids = (alert.track_ids || []).length ? ' ID:' + alert.track_ids.join(',') : '';
+                    descEl.textContent = alert.description + ids + ' (' + alert.status + ')';
+
+                    item.appendChild(typeEl);
+                    item.appendChild(timeEl);
+                    item.appendChild(descEl);
+                    alertListElement.appendChild(item);
+                });
+            }
+
+            function severityColor(severity) {
+                if (severity === 'high' || severity === 'critical') return '#e74c3c';
+                if (severity === 'medium') return '#f39c12';
+                return '#3498db';
+            }
+
             // 获取系统统计信息
             function fetchStats() {
                 fetch('/stats')
@@ -355,11 +417,13 @@
                 controlSystem('stop');
             });
             
-            // 定期获取统计信息
+            // 定期获取统计信息与告警
             setInterval(fetchStats, 1000);
-            
+            setInterval(fetchAlerts, 2000);
+
             // 初始获取一次统计信息
             fetchStats();
+            fetchAlerts();
         });
     </script>
 </body>

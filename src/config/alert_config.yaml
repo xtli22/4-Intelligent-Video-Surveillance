@@ -1,0 +1,38 @@
+# 统一告警系统配置（阶段 3）
+# 说明：本文件仅管理告警的级别映射、冷却、去重与输出目录，
+# 不参与事件判断（事件判断由 src/config/event_rules.yaml 负责）。
+
+version: 1
+
+# 输出目录结构
+output_dir: output/alerts
+screenshots_subdir: screenshots    # 截图保存到 output/alerts/screenshots/
+records_subdir: records            # JSON 记录保存到 output/alerts/records/
+
+# 告警级别映射（示例映射，非经验证的风险评估模型）
+# 取值: low / medium / high / critical
+severity:
+  violation_object: high           # 违规物品
+  line_crossing: medium            # 越线
+  intrusion: high                  # 区域入侵
+  loitering: low                   # 徘徊
+  gathering: high                  # 人员聚集
+default_severity: medium
+
+# 各事件类型的冷却时间（秒）：冷却期内不重复生成相同告警
+cooldown_seconds:
+  violation_object: 10
+  line_crossing: 10
+  intrusion: 15
+  loitering: 30
+  gathering: 20
+default_cooldown_seconds: 10
+
+# 去重空间网格（像素）：同一事件类型 + 同一组 Track ID，
+# 且目标中心落在同一网格内时，视为“同一事件”参与冷却去重。
+spatial_grid_px: 50
+
+# 告警工作队列容量（截图 + 持久化在后台线程执行）
+max_queue_size: 100
+# 内存中保留的最大告警数量
+max_alerts: 1000
