@@ -120,7 +120,7 @@ def resolve_template_dir() -> str:
     直接写 ``'templates'`` 会去找 ``src/templates``，导致首页 500。
     这里以本文件位置为基准，保证无论从哪个工作目录启动都能找到模板。
     """
-    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'templates')
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'templates'))
 
 
 class AllInOneSystem:
@@ -279,7 +279,6 @@ class AllInOneSystem:
     def init_web_server(self):
         """初始化Web服务器"""
         self.app = Flask(__name__, template_folder=resolve_template_dir())
-
         # 注册告警 API（阶段3），不影响原有接口
         if HAS_ALERTS:
             try:
