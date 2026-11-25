@@ -21,6 +21,34 @@ PETS2009 原始数据来自公开镜像
 解压后取 `View_001` 帧序列编码为 mp4。`annotations/raw/` 与
 `videos/*.mp4` 体积较大，不进入 Git。
 
+### 准备 PETS2009 视频
+
+1. 下载 10 个分卷（共约 496 MB）：
+
+   ```text
+   https://raw.githubusercontent.com/neohanju/OnlineMCMTT/master/OnlineMCMTT/dataset/PETS2009.S2.L1.zip.001
+   ...
+   https://raw.githubusercontent.com/neohanju/OnlineMCMTT/master/OnlineMCMTT/dataset/PETS2009.S2.L1.zip.010
+   ```
+
+   镜像不可达时可换其他公开镜像，只要分卷内容一致即可。
+
+2. 合并分卷（cmd）：
+
+   ```bat
+   copy /b PETS2009.S2.L1.zip.001+...+PETS2009.S2.L1.zip.010 PETS2009.S2.L1.zip
+   ```
+
+3. 解压，取 `PETS2009.S2.L1/View_001/frame_0000.jpg … frame_0794.jpg`；
+
+4. 用 OpenCV 以 25 FPS、768×576 编码为
+   `videos/PETS2009_S2L1_View001.mp4`（实测约 15.6 MB）；
+
+5. 将 `PETS2009-S2L1.xml` 放入 `annotations/raw/PETS/`（可从
+   `github.com/crowdbotp/OpenTraj` 的 `datasets/PETS-2009/data/annotations/`
+   获取），再按项目根目录 README 的 `evaluation.pets_adapter` 命令生成
+   `annotations/PETS2009_S2L1.json`。
+
 ## 目录结构
 
 ```

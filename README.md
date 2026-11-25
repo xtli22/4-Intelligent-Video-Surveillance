@@ -24,6 +24,7 @@
 | Web | 原视频流/控制接口保留；新增告警列表、统计、详情、状态更新、截图 API |
 | 性能统计 | 分阶段 FPS、延迟均值/P50/P95、CPU/RAM/显存（三口径）、丢帧率 |
 | 事件评估 | 一对一匹配、每类事件 TP/FP/FN、Precision/Recall/F1、单位时长误报 |
+| 真实数据 | PETS2009 S2L1 端到端评估：检测召回、越线/入侵事件指标、帧率预算 |
 
 ## 技术环境
 
@@ -59,8 +60,13 @@ video-surveillance-ai-integration/
 │   ├── events/                # EventEngine + 五类规则（rules/）
 │   ├── alerting/              # Alert、去重冷却、截图、JSON 存储、Flask API
 │   ├── monitoring/            # 分阶段 FPS / 延迟 / 资源统计
-│   ├── evaluation/            # 事件评估、指标、报告生成
-│   ├── config/                # event_rules.yaml、alert_config.yaml
+│   ├── evaluation/            # 事件评估、检测召回、数据集适配、最终报告
+│   │   ├── run_evaluation.py     # 事件指标 CLI
+│   │   ├── detection_eval.py     # 逐帧检测召回 CLI
+│   │   ├── export_predictions.py # 告警记录 → 预测 JSON
+│   │   ├── pets_adapter.py       # PETS2009 标注 → 事件 GT
+│   │   └── final_report.py       # 最终报告 CLI
+│   ├── config/                # 默认配置 + PETS2009 专用事件/告警配置
 │   ├── models/                # 旧模块（alert/behavior/motion/…），本期未重构、未删除
 │   ├── utils/                 # 预处理、帧校验等工具
 │   └── danger_recognizer.py   # 原有危险行为入口，保留
@@ -69,7 +75,7 @@ video-surveillance-ai-integration/
 ├── test/                      # 旧手工脚本（pytest 不收集）
 ├── templates/index.html       # Web 页面（含统一告警列表）
 ├── docs/                      # 使用/开发文档（部分为改造前文档）
-├── data/evaluation/           # 标注、预测、视频、元数据模板
+├── data/evaluation/           # PETS2009 / CAVIAR 标注、预测、评估视频（大数据不入库）
 ├── collab-log/                # 协作日志与 prompt / 会话导出
 └── output/                    # 运行产物（被 .gitignore 忽略）
 ```
@@ -115,9 +121,14 @@ venv\Scripts\python.exe src\all_in_one_system.py ^
 
 ```bash
 venv\Scripts\python.exe src\all_in_one_system.py ^
-  --source data\demo.mp4 --enable_tracking --track_device cpu ^
-  --headless --max_frames 300 --output output
+  --source data\evaluation\videos\PETS2009_S2L1_View001.mp4 ^
+  --width 768 --height 576 --process_every 2 ^
+  --enable_tracking --track_device 0 ^
+  --headless --output output
 ```
+
+> 该视频为公开数据集 PETS2009 S2L1 的 View_001，准备方法见
+> `data/evaluation/README.md`；未准备时可把 `--source` 换成任意本地视频。
 
 带 Web 界面：
 
@@ -129,7 +140,8 @@ venv\Scripts\python.exe src\all_in_one_system.py ^
 > `--enable_tracking` 会同时打开 `--enable_ai` 与 `--enable_events`。
 > 只开 `--enable_events` 而没有跟踪时，事件规则拿不到轨迹，不会产生事件。
 >
-> 示例中的 `data\demo.mp4`、标注/预测 JSON 均为占位路径，运行时替换为实际文件。
+> 示例中的 `data\evaluation\videos\...` 与后续标注/预测 JSON 均为可复现路径；
+> 若尚未准备数据，按 `data/evaluation/README.md` 的说明下载转换。
 
 ### 3. 主要命令行参数
 
@@ -291,10 +303,10 @@ PyTorch 显存 allocated 峰值 46 MB（reserved 58 MB，nvidia-smi 146 MB）。
 :: 在项目根目录（cmd）
 set PYTHONPATH=src
 venv\Scripts\python.exe -m evaluation.run_evaluation ^
-  --annotations data/evaluation/annotations/demo.json ^
-  --predictions data/evaluation/predictions/demo.json ^
-  --video-duration 60 --time-tolerance 1.0 ^
-  --output output/evaluation/report_demo.json
+  --annotations data/evaluation/annotations/PETS2009_S2L1.json ^
+  --predictions data/evaluation/predictions/PETS2009_S2L1.json ^
+  --video-duration 31.8 --time-tolerance 1.0 ^
+  --output output/evaluation/pets2009/event_metrics.json
 ```
 
 > PowerShell 用 `$env:PYTHONPATH="src"`；
@@ -303,6 +315,18 @@ venv\Scripts\python.exe -m evaluation.run_evaluation ^
 匹配规则：类型一致 + 时间窗重叠（可配容差）+ 可选类别 / 空间 IoU；
 严格一对一，一个真实事件不会被多个预测重复匹配。
 **不使用 Track ID 跨标注匹配**（模型 ID 与人工 ID 不是同一体系）。
+
+### 已接入的公开数据集
+
+| 数据集 | 内容 | 用途 |
+|---|---|---|
+| PETS2009 S2L1 View_001 | 795 帧、25 FPS、768×576，CVML 逐帧人体框 | 越线 / 入侵端到端指标、检测召回、帧率预算 |
+| CAVIAR | 5 段室内视频，XML 轨迹 | 徘徊 / 聚集规则级诊断 |
+
+PETS2009 视频来自公开镜像 `github.com/neohanju/OnlineMCMTT`
+（`PETS2009.S2.L1.zip` 分卷），下载、合并、解压与编码步骤见
+`data/evaluation/README.md`。原始分卷、`annotations/raw/` 和 `videos/*.mp4`
+体积较大，已在 `.gitignore` 中排除；转换后的标注与预测 JSON 入库。
 
 ### 真实数据评估结果（PETS2009 S2L1）
 
@@ -379,7 +403,7 @@ pytest -q
 ```
 
 - 只收集 `tests/`（`pytest.ini` 已设 `testpaths`），不会误跑 `test/` 下的旧手工脚本。
-- 最近一次全量：**83 passed / 0 failed / 0 skipped**（约 169s）。
+- 最近一次全量：**84 passed / 0 failed / 0 skipped**（约 255s）。
 - 真实 GPU 测试在**独立子进程**运行：Ultralytics 8.3.0 的 CPU 模式会设置
   `CUDA_VISIBLE_DEVICES=-1`，同进程会污染后续 GPU 测试。
 - `tests/test_e2e_cli.py` 会真正启动 `python -m all_in_one_system`（CPU、20 帧），
@@ -406,7 +430,8 @@ pytest tests/test_alert_system.py -q
    当前 `MotionFeatureManager` 返回 dict，光流主要用于可视化；未改动旧模块。
 5. **Web 页面不直接内嵌截图**：列表展示告警信息，截图通过
    `/api/alerts/<id>/screenshot` 单独访问。
-6. `output/` 整体被 `.gitignore` 忽略，最终报告不进入 Git。
+6. `output/`、`data/evaluation/annotations/raw/`、`data/evaluation/videos/*.mp4`
+   被 `.gitignore` 忽略：运行产物与大数据不进入 Git，需按文档自行准备。
 
 ## 文档
 
