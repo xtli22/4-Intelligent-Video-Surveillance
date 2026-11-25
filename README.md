@@ -68,7 +68,7 @@ yolov8n.pt
 - 启用 `--enable_tracking`（会自动开启事件与告警）
 - 输出目录：`output/`
 
-### 2. 命令行启动
+### 2. Git Bash 命令行启动
 
 摄像头完整版：
 
