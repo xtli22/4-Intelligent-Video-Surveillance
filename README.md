@@ -73,18 +73,18 @@ yolov8n.pt
 摄像头完整版：
 
 ```bash
-venv\Scripts\python.exe src\all_in_one_system.py ^
-  --source 0 --enable_tracking --track_device auto ^
+venv/Scripts/python.exe src/all_in_one_system.py \
+  --source 0 --enable_tracking --track_device auto \
   --process_every 3 --output output
 ```
 
 视频文件（无界面跑固定帧数）：
 
 ```bash
-venv\Scripts\python.exe src\all_in_one_system.py ^
-  --source data\evaluation\videos\PETS2009_S2L1_View001.mp4 ^
-  --width 768 --height 576 --process_every 2 ^
-  --enable_tracking --track_device 0 ^
+venv/Scripts/python.exe src/all_in_one_system.py \
+  --source data/evaluation/videos/PETS2009_S2L1_View001.mp4 \
+  --width 768 --height 576 --process_every 2 \
+  --enable_tracking --track_device 0 \
   --headless --output output
 ```
 
@@ -94,8 +94,7 @@ venv\Scripts\python.exe src\all_in_one_system.py ^
 带 Web 界面：
 
 ```bash
-venv\Scripts\python.exe src\all_in_one_system.py ^
-  --source 0 --enable_tracking --web_interface --web_port 5000 --output output
+venv/Scripts/python.exe src/all_in_one_system.py --source 0 --enable_tracking --web_interface --web_port 5000 --output output
 ```
 
 > `--enable_tracking` 会同时打开 `--enable_ai` 与 `--enable_events`。
