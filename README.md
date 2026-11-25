@@ -437,6 +437,7 @@ pytest tests/test_alert_system.py -q
 
 | 文档 | 说明 |
 |---|---|
+| `docs/SPEC.md` | 需求与验收标准初稿（待小组评审） |
 | `docs/QUICK_START.md` | 快速入门（部分为改造前内容） |
 | `docs/API_REFERENCE.md` | 接口参考（部分为改造前内容） |
 | `docs/DEVELOPER_GUIDE.md` | 开发者指南（部分为改造前内容） |
