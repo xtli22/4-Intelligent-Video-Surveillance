@@ -37,7 +37,6 @@
 | 跟踪依赖 | `lapx`（提供 ByteTrack 需要的 `lap`） |
 | Web / 统计 | Flask、psutil |
 | 测试 | pytest |
-| 参考硬件 | RTX 2050 Laptop 4GB、16GB 内存、Windows 11 |
 
 > `requirements.txt` 只固定第三方库，**不固定 torch / ultralytics**，避免误升级已有环境。
 
