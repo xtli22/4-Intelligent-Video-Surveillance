@@ -2656,3 +2656,9 @@ Prompt（原文，全文）：
 
 **结论与限制**：越线/入侵已有真实视频端到端指标；违规物品、徘徊、聚集仍缺
 事件级标注（徘徊/聚集仅保留 CAVIAR 规则级诊断），未伪造任何指标。
+
+**补充（同日）**：用户反馈 Web 首页提示“视频流连接失败”。排查确认是
+`Flask(template_folder='templates')` 相对路径指向 `src/templates`，导致 `/` 返回
+`TemplateNotFound` 500。已改为按项目根目录解析模板绝对路径，并在 `index.html`
+中增加 `file://` 直接打开的提示。实测 `GET /` 200、`GET /video_feed` 正常输出
+JPEG 帧流；新增回归测试。详见 `collab-log/bugs/BUG-005-web-index-500-template-path.md`。

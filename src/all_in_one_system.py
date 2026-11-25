@@ -113,6 +113,16 @@ except ImportError as e:
     logger.warning(f"性能监控模块不可用: {str(e)}")
 
 
+def resolve_template_dir() -> str:
+    """返回项目根目录下的 templates/ 绝对路径。
+
+    Flask 的 ``template_folder`` 相对路径是按模块目录（src/）解析的，
+    直接写 ``'templates'`` 会去找 ``src/templates``，导致首页 500。
+    这里以本文件位置为基准，保证无论从哪个工作目录启动都能找到模板。
+    """
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'templates')
+
+
 class AllInOneSystem:
     """全功能视频监控系统 - 整合所有模块"""
 
@@ -268,7 +278,7 @@ class AllInOneSystem:
 
     def init_web_server(self):
         """初始化Web服务器"""
-        self.app = Flask(__name__, template_folder='templates')
+        self.app = Flask(__name__, template_folder=resolve_template_dir())
 
         # 注册告警 API（阶段3），不影响原有接口
         if HAS_ALERTS:

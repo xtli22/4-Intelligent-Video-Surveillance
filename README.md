@@ -199,6 +199,11 @@ output/alerts/
 启动 `--web_interface` 后访问 `http://127.0.0.1:5000/`。页面展示 FPS、帧数、
 告警数、最近告警（类型、级别、时间、Track ID、处理状态）。
 
+> 必须通过 Flask 服务访问。直接双击打开 `templates/index.html`（`file://`）时
+> 没有后端接口，页面会提示“视频流连接失败”；此时页面会直接给出正确访问方式。
+> 启动示例：`venv\Scripts\python.exe -m all_in_one_system --source 0 --web_interface --headless`
+> （`PYTHONPATH=src`；`--web_port` 可改端口）。
+
 原有接口保持不变，新增告警接口：
 
 | 方法 | 路径 | 说明 |

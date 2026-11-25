@@ -44,6 +44,28 @@ max_alerts: 100
 """
 
 
+def test_web_template_dir_resolves_and_renders():
+    """首页模板必须按项目根目录解析，否则 Flask 会 500（TemplateNotFound）。"""
+    from flask import Flask, render_template
+
+    from all_in_one_system import resolve_template_dir
+
+    template_dir = Path(resolve_template_dir())
+    assert (template_dir / "index.html").is_file()
+
+    app = Flask("web_template_test", template_folder=str(template_dir))
+
+    @app.route("/video_feed")
+    def video_feed():  # pragma: no cover - 仅用于 url_for
+        return ""
+
+    with app.test_request_context("/"):
+        html = render_template("index.html")
+
+    assert 'src="/video_feed"' in html
+    assert "isFileProtocol" in html
+
+
 def test_cli_headless_runs_full_pipeline(project_root: Path, real_person_video_path: Path, tmp_path: Path):
     output_dir = tmp_path / "run"
     alert_cfg = tmp_path / "alert_config.yaml"
