@@ -2662,3 +2662,16 @@ Prompt（原文，全文）：
 `TemplateNotFound` 500。已改为按项目根目录解析模板绝对路径，并在 `index.html`
 中增加 `file://` 直接打开的提示。实测 `GET /` 200、`GET /video_feed` 正常输出
 JPEG 帧流；新增回归测试。详见 `collab-log/bugs/BUG-005-web-index-500-template-path.md`。
+
+---
+
+## 2026-11-25｜合并 hxy20040924 的修复分支
+
+- 来源分支：`xtli22/bug/ai-introduced-bug`（包含 `bugfix/flask-template-path`）
+- 内容：Flask 模板路径修复、告警冷却边界回归测试、`docs/BUG_RECORD.md`
+- 冲突：`src/all_in_one_system.py` 的 `init_web_server`。保留本分支的
+  `resolve_template_dir()` 辅助函数与回归测试，路径计算采用对方提交的
+  `os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'templates'))`，
+  行为与原修复一致。
+- 验证：`pytest -q` → 85 passed / 0 failed / 0 skipped（约 142s）
+- 安全备份：分支 `backup/pre-merge-hxy` 指向合并前 `72d338f`

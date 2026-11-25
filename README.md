@@ -403,7 +403,7 @@ pytest -q
 ```
 
 - 只收集 `tests/`（`pytest.ini` 已设 `testpaths`），不会误跑 `test/` 下的旧手工脚本。
-- 最近一次全量：**84 passed / 0 failed / 0 skipped**（约 255s）。
+- 最近一次全量：**85 passed / 0 failed / 0 skipped**（约 142s）。
 - 真实 GPU 测试在**独立子进程**运行：Ultralytics 8.3.0 的 CPU 模式会设置
   `CUDA_VISIBLE_DEVICES=-1`，同进程会污染后续 GPU 测试。
 - `tests/test_e2e_cli.py` 会真正启动 `python -m all_in_one_system`（CPU、20 帧），
