@@ -128,26 +128,116 @@ def write_final_report(output_dir: str, report: Dict[str, Any]) -> None:
 
 def _build_readme(report: Dict[str, Any]) -> str:
     ev = report["event_evaluation"]
+    per = ev.get("per_event_type", {})
     lines = [
         "# 最终验收报告",
         "",
         "本报告由 `src/evaluation/final_report.py` 自动生成。",
         "",
-        "## 事件评估状态",
+        "## 事件评估",
         "",
         f"- 是否有人工标注: {ev.get('has_ground_truth', False)}",
+    ]
+    overall = ev.get("overall") or {}
+    if overall:
+        lines.append(
+            f"- 总体: TP={overall.get('tp')} FP={overall.get('fp')} FN={overall.get('fn')} "
+            f"P={_fmt(overall.get('precision'))} R={_fmt(overall.get('recall'))} "
+            f"F1={_fmt(overall.get('f1'))}"
+        )
+    if ev.get("fp_per_second") is not None:
+        lines.append(f"- 单位时长误报: {ev['fp_per_second']} 次/秒")
+    if ev.get("avg_detection_delay_seconds") is not None:
+        lines.append(f"- 平均检测延迟: {ev['avg_detection_delay_seconds']} 秒")
+
+    lines += [
         "",
-        "> 说明：当前项目**没有人工标注的真实视频**，因此五类事件的",
-        "> Precision/Recall/F1 均标记为「尚未评估」，未伪造任何指标。",
-        "> 获得合规真实视频与人工标注后，将标注放入 `data/evaluation/annotations/`，",
-        "> 运行系统导出预测，再执行评估即可得到真实指标。",
+        "| 事件类型 | TP | FP | FN | Precision | Recall | F1 | 状态 |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for etype, data in per.items():
+        if data.get("status") != "evaluated":
+            lines.append(f"| {etype} | - | - | - | - | - | - | 未评估 |")
+            continue
+        lines.append(
+            f"| {etype} | {data['tp']} | {data['fp']} | {data['fn']} | "
+            f"{_fmt(data['precision'])} | {_fmt(data['recall'])} | {_fmt(data['f1'])} | evaluated |"
+        )
+
+    lines += [
+        "",
+        "> 说明：未评估表示该数据集没有对应的事件级标注，或本次运行未产生可匹配的",
+        "> 预测，**不伪造指标**。检测级召回与事件级指标必须分开解读。",
+        "",
+        "## 性能",
+        "",
+    ]
+    perf = report.get("performance") or {}
+    if perf:
+        for key, label in (
+            ("end_to_end_fps", "端到端 FPS"),
+            ("detection_fps", "检测 FPS"),
+            ("tracking_fps", "跟踪 FPS"),
+            ("event_fps", "事件 FPS"),
+            ("frames_processed", "处理帧数"),
+            ("drop_ratio", "丢帧率"),
+        ):
+            if key in perf:
+                lines.append(f"- {label}: {perf[key]}")
+    else:
+        lines.append("- 无性能数据")
+
+    lines += [
         "",
         "## 文件说明",
         "",
         "- `final_test_report.json`：功能完成情况 + 事件评估 + 性能汇总",
-        "- `event_metrics.csv`：每类事件指标（尚未评估 / N/A）",
+        "- `event_metrics.csv`：每类事件指标（未评估 / N/A）",
         "- `performance_summary.csv`：性能指标",
         "- `system_test_report.json`：自动化测试结果",
         "- `experiment_config.json`：实验配置",
     ]
     return "\n".join(lines) + "\n"
+
+
+def main(argv=None) -> int:
+    """命令行入口：汇总评估与性能结果，生成最终报告目录。"""
+    import argparse
+
+    parser = argparse.ArgumentParser(description="生成最终验收报告")
+    parser.add_argument("--event-metrics", required=True, help="run_evaluation 输出的 JSON")
+    parser.add_argument("--performance", required=True, help="all_in_one_system 的 performance.json")
+    parser.add_argument("--output-dir", default="output/evaluation/final")
+    parser.add_argument("--functionality", default=None, help="功能清单 JSON（可选）")
+    parser.add_argument("--test-results", default=None, help="自动化测试结果 JSON（可选）")
+    parser.add_argument("--experiment-config", default=None, help="实验配置 JSON（可选）")
+    args = parser.parse_args(argv)
+
+    def _load(path, default):
+        if not path:
+            return default
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    with open(args.event_metrics, "r", encoding="utf-8") as f:
+        eval_report = json.load(f)
+    with open(args.performance, "r", encoding="utf-8") as f:
+        perf = json.load(f)
+
+    report = build_final_report(
+        functionality=_load(args.functionality, {}),
+        eval_report=eval_report,
+        perf=perf,
+        resources=perf.get("resources"),
+        experiment_config=_load(args.experiment_config, {}),
+        test_results=_load(args.test_results, {}),
+    )
+    write_final_report(args.output_dir, report)
+    print(f"最终报告已生成: {args.output_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+
+    sys.exit(main())

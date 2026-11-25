@@ -656,13 +656,14 @@ class AllInOneSystem:
                     self._last_danger_alerts = alerts
 
                     # 可视化结果
-                    vis_frame = self.visualize_frame(original_frame or process_frame, process_frame, features, alerts,
-                                                     object_detections)
+                    vis_frame = self.visualize_frame(
+                        original_frame if original_frame is not None else process_frame,
+                        process_frame, features, alerts, object_detections)
                     prev_frame = process_frame.copy()
                 else:
                     # 对于跳过处理的帧，仍显示上一次的检测框（避免框闪烁）
                     vis_frame = self.visualize_frame(
-                        original_frame or process_frame, process_frame,
+                        original_frame if original_frame is not None else process_frame, process_frame,
                         None, self._last_danger_alerts, self._last_object_detections)
 
                 # 保存处理后的帧

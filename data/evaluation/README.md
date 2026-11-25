@@ -3,9 +3,23 @@
 本目录用于存放**真实视频测试数据**与**人工标注**，供五类事件的效果评估
 （Precision / Recall / F1 / FPR）使用。
 
-> 重要：本目录当前**不包含任何真实监控视频或人工标注**。
-> 阶段 5 只建立了目录结构、标注模板与评估流程，尚未获得可用于正式评估的
-> 真实视频与人工标注。真实评估需由用户提供合规数据。
+> 当前状态：已接入公开数据集 **PETS2009 S2L1**（View_001，795 帧，25 FPS），
+> 其逐帧人体框标注来自公开 XML；越线 / 入侵的事件级 GT 由人工轨迹按
+> 与规则相同的几何定义推导。违规物品、徘徊、聚集仍无真实事件级标注。
+
+## 已接入数据
+
+| 数据 | 位置 | 用途 |
+|---|---|---|
+| PETS2009 S2L1 View_001 | `videos/PETS2009_S2L1_View001.mp4` | 越线 / 入侵端到端评估、帧率预算 |
+| PETS2009 CVML 标注 | `annotations/raw/PETS/PETS2009-S2L1.xml` | 逐帧人体框 GT |
+| 转换后标注 | `annotations/PETS2009_S2L1.json` | 事件 GT + `frame_gt` |
+| CAVIAR | `annotations/raw/CAVIAR/` | 徘徊 / 聚集规则级诊断 |
+
+PETS2009 原始数据来自公开镜像
+`https://github.com/neohanju/OnlineMCMTT`（`PETS2009.S2.L1.zip` 分卷），
+解压后取 `View_001` 帧序列编码为 mp4。`annotations/raw/` 与
+`videos/*.mp4` 体积较大，不进入 Git。
 
 ## 目录结构
 

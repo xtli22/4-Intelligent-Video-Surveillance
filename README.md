@@ -224,29 +224,29 @@ output/alerts/
 
 ## 性能
 
-最近一次 60 帧实测（`--process_every 1`，GPU，合成视频 `real_person_pan.avi` 640×360，
-由 `zidane.jpg` 平移合成，仅用于流水线验证，非真实监控场景）：
+以下为真实公开视频 **PETS2009 S2L1 View_001**（768×576、25 FPS、795 帧、31.8s）
+在 RTX 2050 4GB 上的实测值（GPU，`yolov8n.pt`，`imgsz=640`）。
+三种常用配置各跑完整段视频：
 
-| 指标 | 实测值 |
-|---|---:|
-| 采集 / 处理 / 丢弃帧 | 60 / 24 / 26 |
-| 丢帧率 | 0.4333 |
-| 采集 FPS | 10.02 |
-| 端到端 FPS | 4.01 |
-| 光流耗时（均值） | 11.09 ms |
-| 检测耗时（均值） | 10.43 ms |
-| 跟踪耗时（均值） | 10.48 ms |
-| 事件规则耗时（均值） | 0.066 ms |
-| 告警提交耗时（均值） | 1.13 ms |
-| CPU / 进程内存 | 9.75% / 995 MB |
-| 显存（allocated 均值/峰值、reserved、nvidia-smi） | 20.22 / 46.06 / 60 / 213 MB |
+| 配置 | 处理分辨率 | process_every | 端到端 FPS | 丢帧率 | 检测均值/P95 | 跟踪均值/P95 | 事件均值/P95 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 原生 768×576 | 768×576 | 1 | 17.2 | 14.1% | 18.6 / 27.5 ms | 21.1 / 27.1 ms | 0.05 / 0.07 ms |
+| 降采样 640×480 | 640×480 | 1 | 20.1 | 3.1% | 15.9 / 22.0 ms | 18.6 / 23.1 ms | 0.06 / 0.08 ms |
+| 720p 输入降采样 | 640×360 | 1 | 18.7 | 3.1% | 15.5 / 22.2 ms | 18.5 / 22.5 ms | 0.06 / 0.08 ms |
+
+资源占用（640×480 配置）：CPU 24.6%、进程内存 879 MB、
+PyTorch 显存 allocated 峰值 46 MB（reserved 58 MB，nvidia-smi 146 MB）。
+光流均值 14.9 ms，告警提交均值 1.6 ms。
 
 说明：
 
-- 光流已改为 `optical_flow_scale=0.5`，由约 38 ms/帧降到约 10 ms/帧。
+- 25 FPS 源在 768×576、`process_every=1` 下处理不过来，会丢约 14% 帧；
+  改为 `process_every=2` 或降采样到 640×480 后丢帧率降到约 3%。
 - 端到端 FPS 受采集节流、有界队列丢帧、GIL 与可视化开销限制，
   **不能把模块 FPS（检测/跟踪）当作端到端 FPS**。
 - 显存分 `allocated` / `reserved` / `nvidia-smi` 三口径报告，避免混用。
+- 小样本冒烟视频 `tests/fixtures/real_person_pan.avi` 仅用于流水线验证，
+  不再作为性能依据。
 
 ## 事件效果评估
 
@@ -299,14 +299,73 @@ venv\Scripts\python.exe -m evaluation.run_evaluation ^
 严格一对一，一个真实事件不会被多个预测重复匹配。
 **不使用 Track ID 跨标注匹配**（模型 ID 与人工 ID 不是同一体系）。
 
+### 真实数据评估结果（PETS2009 S2L1）
+
+数据来源：PETS2009 S2L1 View_001（768×576、25 FPS、795 帧、31.8s），
+逐帧人体框标注来自公开的 `PETS2009-S2L1.xml`（CVML 格式）。
+越线 / 入侵的事件级 GT 由人工轨迹按**与规则完全相同的几何定义**推导
+（`src/evaluation/pets_adapter.py`），不使用模型预测反推标注。
+
+| 事件类型 | TP | FP | FN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|
+| line_crossing | 22 | 1 | 9 | 0.9565 | 0.7097 | 0.8148 |
+| intrusion | 30 | 9 | 4 | 0.7692 | 0.8824 | 0.8219 |
+| **合计** | **52** | **10** | **13** | **0.8387** | **0.8000** | **0.8189** |
+
+- 单位时长误报：0.3145 次/秒；平均检测延迟 0.125 s。
+- 检测级（单独评估 YOLOv8n，不经过事件规则）：conf=0.4、IoU=0.5 时
+  Precision 0.9326、Recall 0.9236；人体框高度 ≥80px 时召回 0.9156。
+- 越线漏检主要来自视频起始约 5s 的预热/丢帧，以及两人几乎同时越线时
+  一对一匹配只能计一次；入侵漏检集中在首尾边界帧。
+
+复现命令（PowerShell）：
+
+```powershell
+$env:PYTHONPATH="src"
+# 1) 生成事件 GT（越线 + 入侵）
+venv\Scripts\python.exe -m evaluation.pets_adapter `
+  --xml data/evaluation/annotations/raw/PETS/PETS2009-S2L1.xml --fps 25 `
+  --line "400,120,400,500" `
+  --polygon "300,180;520,180;520,420;300,420" `
+  --video-name PETS2009_S2L1_View001.mp4 `
+  --output data/evaluation/annotations/PETS2009_S2L1.json
+
+# 2) 端到端跑完整 CLI（真实视频）
+venv\Scripts\python.exe -m all_in_one_system `
+  --source data/evaluation/videos/PETS2009_S2L1_View001.mp4 --width 768 --height 576 `
+  --process_every 2 --enable_tracking --track_device 0 --enable_events `
+  --event_rules src/config/event_rules_pets2009.yaml `
+  --alert_config src/config/alert_config_pets2009.yaml `
+  --headless --output output/evaluation/pets2009/run
+
+# 3) 告警记录 → 预测 JSON → 指标
+venv\Scripts\python.exe -m evaluation.export_predictions `
+  --records output/evaluation/pets2009/alerts/records `
+  --output data/evaluation/predictions/PETS2009_S2L1.json
+venv\Scripts\python.exe -m evaluation.run_evaluation `
+  --annotations data/evaluation/annotations/PETS2009_S2L1.json `
+  --predictions data/evaluation/predictions/PETS2009_S2L1.json `
+  --video-duration 31.8 --time-tolerance 1.0 `
+  --output output/evaluation/pets2009/event_metrics.json
+```
+
+### 五类事件的覆盖情况
+
+| 事件类型 | 真实数据端到端 | 说明 |
+|---|---|---|
+| violation_object | 未评估 | 公开数据集中没有「违规物品」事件级标注；仅有合成视频与规则单元测试 |
+| line_crossing | 已评估 | PETS2009，见上表 |
+| intrusion | 已评估 | PETS2009，见上表 |
+| loitering | 规则级诊断 | CAVIAR，绕过检测、用人工轨迹验证规则（P 0.231 / R 1.0） |
+| gathering | 规则级诊断 | CAVIAR（P 0.5 / R 0.8） |
+
+> CAVIAR 只用于规则级诊断：其检测召回过低（系统默认 conf=0.4 时 0.6%–14.4%），
+> 端到端事件 Recall 为 0，不能作为五类事件的正式 KPI。
+
 ### 无标注时
 
 - 没有人工标注的类别输出 `not_evaluated`（「尚未评估」）；
-- 分母为 0 的指标输出 `N/A`，不填 0 冒充；
-- 当前 `output/evaluation/final/` 中，违规物品 / 徘徊 / 聚集为「尚未评估」，
-  越线、入侵因无 GT 只产生 FP（FP=1 / FP=2），单位时长误报 1.25 次/秒。
-
-> 真实 Precision / Recall / F1 需要人工标注视频，当前**没有**，因此未提供。
+- 分母为 0 的指标输出 `N/A`，不填 0 冒充。
 
 ## 自动化测试
 
@@ -315,9 +374,11 @@ pytest -q
 ```
 
 - 只收集 `tests/`（`pytest.ini` 已设 `testpaths`），不会误跑 `test/` 下的旧手工脚本。
-- 最近一次全量：**71 passed / 0 failed / 0 skipped**（约 236s）。
+- 最近一次全量：**83 passed / 0 failed / 0 skipped**（约 169s）。
 - 真实 GPU 测试在**独立子进程**运行：Ultralytics 8.3.0 的 CPU 模式会设置
   `CUDA_VISIBLE_DEVICES=-1`，同进程会污染后续 GPU 测试。
+- `tests/test_e2e_cli.py` 会真正启动 `python -m all_in_one_system`（CPU、20 帧），
+  覆盖采集线程 → 检测/跟踪 → 事件 → 告警落盘 → 性能报告整条链路。
 
 按文件运行：
 
@@ -329,11 +390,13 @@ pytest tests/test_alert_system.py -q
 
 ## 已知限制
 
-1. **没有人工标注的真实监控视频**：五类事件的真实 Precision/Recall/F1 尚不可得，
+1. **事件级标注不完整**：PETS2009 只覆盖越线 / 入侵；违规物品、徘徊、聚集
+   仍缺少真实事件级标注（徘徊 / 聚集仅用 CAVIAR 做规则级诊断），
    报告中标记为「尚未评估」，未伪造指标。
 2. **模型类别限制**：YOLOv8n（COCO-80）检测不到枪支、火焰、烟雾，需自训练模型。
-3. **端到端 FPS 约 4～10**：主要受采集线程节流、帧队列调度、GIL 和可视化影响，
-   计算本身已降到约 10 ms/帧。
+3. **端到端 FPS 约 17～20（640×480 / 768×576，GPU）**：25 FPS 源在
+   768×576、`process_every=1` 下会丢帧，需降采样或每 2 帧处理一次；
+   瓶颈在采集节流、帧队列调度、GIL 和可视化。
 4. **光流结果与旧 `DangerRecognizer` 接口不一致**：旧模块期望对象列表，
    当前 `MotionFeatureManager` 返回 dict，光流主要用于可视化；未改动旧模块。
 5. **Web 页面不直接内嵌截图**：列表展示告警信息，截图通过

@@ -2624,3 +2624,35 @@ Prompt（原文，全文）：
 | 会话导出（替代 `/export`） | `collab-log/transcripts/session_export.md` |
 | 阶段 4 验收报告 | `collab-log/transcripts/stage4_acceptance_report.md` |
 | 最终评估报告 | `output/evaluation/final/`（被 gitignore，未入库） |
+
+---
+
+## 2026-11-25｜接入公开数据集 PETS2009，补齐真实视频端到端评估
+
+**目标**：找到可公开下载、带人工标注的真实视频，完成检测召回、事件指标与帧率预算。
+
+**数据**：
+- PETS2009 S2L1 View_001（768×576、25 FPS、795 帧），分卷镜像来自 GitHub `neohanju/OnlineMCMTT`；
+- 逐帧人体框标注使用公开的 `PETS2009-S2L1.xml`；
+- 事件级 GT（越线/入侵）由人工轨迹按与规则相同的几何定义推导，不伪造标注。
+
+**新增/修改**：
+- 新增 `src/evaluation/pets_adapter.py`：PETS XML 解析 + 轨迹事件推导；
+- 新增 `src/evaluation/detection_eval.py`：逐帧检测 Recall/Precision（按人体框高度分组）；
+- 新增 `src/evaluation/export_predictions.py`：告警 records → predictions JSON；
+- `src/evaluation/final_report.py` 增加 CLI 并移除“没有真实视频”的硬编码说明；
+- 新增 `src/config/event_rules_pets2009.yaml`、`alert_config_pets2009.yaml`；
+- 新增 `tests/test_dataset_adapters.py`、`tests/test_e2e_cli.py`；
+- 修复 BUG-004（`--process_scale < 1` 时处理线程崩溃）。
+
+**实测结果**：
+- 检测：P 0.9326 / R 0.9236（conf 0.4、IoU 0.5、采样 159 帧）；
+- 事件端到端：line_crossing P 0.9565 / R 0.7097，intrusion P 0.7692 / R 0.8824，
+  合计 P 0.8387 / R 0.8000 / F1 0.8189，误报 0.3145 次/秒；
+- 帧率：640×480 端到端 20.1 FPS（丢帧 3.1%），768×576 17.2 FPS（丢帧 14.1%），
+  720p 输入 18.7 FPS；显存峰值 46 MB。
+
+**验证**：`pytest -q` → 83 passed / 0 failed / 0 skipped（约 169 s）。
+
+**结论与限制**：越线/入侵已有真实视频端到端指标；违规物品、徘徊、聚集仍缺
+事件级标注（徘徊/聚集仅保留 CAVIAR 规则级诊断），未伪造任何指标。

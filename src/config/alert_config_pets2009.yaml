@@ -1,0 +1,26 @@
+version: 1
+
+# PETS2009 评估专用告警配置：输出到独立目录，避免污染默认 output/alerts
+output_dir: output/evaluation/pets2009/alerts
+screenshots_subdir: screenshots
+records_subdir: records
+
+severity:
+  violation_object: high
+  line_crossing: medium
+  intrusion: high
+  loitering: low
+  gathering: high
+default_severity: medium
+
+cooldown_seconds:
+  violation_object: 10
+  line_crossing: 10
+  intrusion: 15
+  loitering: 30
+  gathering: 20
+default_cooldown_seconds: 10
+
+spatial_grid_px: 50
+max_queue_size: 100
+max_alerts: 5000

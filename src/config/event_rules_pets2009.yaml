@@ -1,0 +1,70 @@
+# PETS2009 S2L1 (View_001) 专用事件规则配置
+#
+# 用途：在真实公开视频上评估「越线」与「区域入侵」的端到端事件指标。
+# 坐标系：768×576 原始视频像素坐标，原点在画面左上角。
+#
+# 说明：
+# - 本配置只启用 line_crossing / intrusion，因为 PETS2009 没有提供
+#   violation_object / loitering / gathering 的事件级标注；
+#   这三类由合成视频单元测试与 CAVIAR 规则级诊断覆盖，避免用无 GT 的
+#   预测污染本数据集的指标。
+# - line / polygon 与 evaluation.pets_adapter 生成 GT 时使用的几何定义完全一致。
+
+version: 2
+coordinate_system: pixel
+
+global:
+  frame_width: 768
+  frame_height: 576
+  alert_cooldown_seconds: 5
+  screenshot_dir: output/event_screenshots
+  screenshot_format: jpg
+  alert_log_dir: output
+
+# 1. 违规物品识别（PETS2009 无标注，关闭）
+violation_object:
+  enabled: false
+  classes: [knife, scissors, bottle]
+  min_confidence: 0.5
+  cooldown_seconds: 5
+  supported_classes: [knife, scissors, bottle, backpack, suitcase, handbag]
+  unsupported_classes: [gun, fire, smoke]
+
+# 2. 越线检测：画面中部竖直警戒线，覆盖主要人行通道
+line_crossing:
+  enabled: true
+  line: [[400, 120], [400, 500]]
+  direction: both
+  target_classes: [person]
+  min_confidence: 0.5
+  cooldown_seconds: 5
+
+# 3. 区域入侵检测：画面中部矩形警戒区
+intrusion:
+  enabled: true
+  polygon: [[300, 180], [520, 180], [520, 420], [300, 420]]
+  target_classes: [person]
+  allow_classes: []
+  min_confidence: 0.5
+  cooldown_seconds: 5
+
+# 4. 徘徊检测（PETS2009 无标注，关闭）
+loitering:
+  enabled: false
+  polygon: [[300, 180], [520, 180], [520, 420], [300, 420]]
+  target_classes: [person]
+  min_confidence: 0.5
+  min_duration_seconds: 10.0
+  max_move_distance_px: 150.0
+  cooldown_seconds: 10
+
+# 5. 人员聚集检测（PETS2009 无标注，关闭）
+gathering:
+  enabled: false
+  polygon: [[0, 0], [768, 0], [768, 576], [0, 576]]
+  target_classes: [person]
+  min_confidence: 0.5
+  min_count: 5
+  max_distance_px: 80.0
+  min_duration_seconds: 3.0
+  cooldown_seconds: 10

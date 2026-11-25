@@ -23,3 +23,7 @@ pytest_full_*.txt
 
 # 测试 fixture 自动生成的视频（tests/conftest.py 会按需重建）
 tests/fixtures/*.avi
+
+# 评估用大型原始数据（按 data/evaluation/README.md 自行下载/生成，不入库）
+data/evaluation/annotations/raw/
+data/evaluation/videos/*.mp4
