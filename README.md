@@ -41,44 +41,6 @@
 
 > `requirements.txt` 只固定第三方库，**不固定 torch / ultralytics**，避免误升级已有环境。
 
-## 目录结构
-
-```text
-video-surveillance-ai-integration/
-├── README.md
-├── AGENTS.md                  # 协作与开发约定
-├── pytest.ini                 # testpaths=tests
-├── requirements.txt
-├── run_all_in_one.bat         # 双击启动完整版（摄像头 + 跟踪）
-├── yolov8n.pt                 # YOLOv8n 权重
-│
-├── src/
-│   ├── all_in_one_system.py   # 主程序：采集 → 检测 → 跟踪 → 事件 → 告警 → 统计
-│   ├── core/detection.py      # 统一 Detection 数据结构
-│   ├── detection/             # YOLOv8n 检测封装
-│   ├── tracking/              # ByteTrack 封装 + 轨迹历史
-│   ├── events/                # EventEngine + 五类规则（rules/）
-│   ├── alerting/              # Alert、去重冷却、截图、JSON 存储、Flask API
-│   ├── monitoring/            # 分阶段 FPS / 延迟 / 资源统计
-│   ├── evaluation/            # 事件评估、检测召回、数据集适配、最终报告
-│   │   ├── run_evaluation.py     # 事件指标 CLI
-│   │   ├── detection_eval.py     # 逐帧检测召回 CLI
-│   │   ├── export_predictions.py # 告警记录 → 预测 JSON
-│   │   ├── pets_adapter.py       # PETS2009 标注 → 事件 GT
-│   │   └── final_report.py       # 最终报告 CLI
-│   ├── config/                # 默认配置 + PETS2009 专用事件/告警配置
-│   ├── models/                # 旧模块（alert/behavior/motion/…），本期未重构、未删除
-│   ├── utils/                 # 预处理、帧校验等工具
-│   └── danger_recognizer.py   # 原有危险行为入口，保留
-│
-├── tests/                     # pytest 自动化测试
-├── test/                      # 旧手工脚本（pytest 不收集）
-├── templates/index.html       # Web 页面（含统一告警列表）
-├── docs/                      # 使用/开发文档（部分为改造前文档）
-├── data/evaluation/           # PETS2009 / CAVIAR 标注、预测、评估视频（大数据不入库）
-├── collab-log/                # 协作日志与 prompt / 会话导出
-└── output/                    # 运行产物（被 .gitignore 忽略）
-```
 
 ## 安装
 
