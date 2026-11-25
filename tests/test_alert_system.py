@@ -215,6 +215,25 @@ def test_deduplicator_spatial_distinction():
     assert dedup.should_create(far, 100.0) is True
 
 
+#hxy20040924新增部分
+def test_deduplicator_allows_event_at_exact_cooldown_boundary():
+    """恰好达到冷却时间时，应允许再次创建告警。"""
+    from alerting.deduplicator import AlertDeduplicator
+
+    dedup = AlertDeduplicator(
+        cooldowns={"intrusion": 10.0},
+        default_cooldown=10.0,
+        spatial_grid_px=50
+    )
+
+    ev = _make_event("intrusion", [1], timestamp=100.0)
+
+    assert dedup.should_create(ev, 100.0) is True
+    assert dedup.should_create(ev, 105.0) is False
+    assert dedup.should_create(ev, 115.0) is True
+
+
+
 # =====================================================================
 # 截图与持久化（AlertManager）
 # =====================================================================
