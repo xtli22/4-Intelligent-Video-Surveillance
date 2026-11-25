@@ -96,6 +96,7 @@ venv/Scripts/python.exe src/all_in_one_system.py \
 ```bash
 venv/Scripts/python.exe src/all_in_one_system.py --source 0 --enable_tracking --web_interface --web_port 5000 --output output
 ```
+然后访问 http://localhost:5000/ 
 
 > `--enable_tracking` 会同时打开 `--enable_ai` 与 `--enable_events`。
 > 只开 `--enable_events` 而没有跟踪时，事件规则拿不到轨迹，不会产生事件。
