@@ -398,13 +398,10 @@ pytest tests/test_alert_system.py -q
 
 | 文档 | 说明 |
 |---|---|
-| `docs/SPEC.md` | 需求与验收标准初稿（待小组评审） |
-| `docs/QUICK_START.md` | 快速入门（部分为改造前内容） |
-| `docs/API_REFERENCE.md` | 接口参考（部分为改造前内容） |
-| `docs/DEVELOPER_GUIDE.md` | 开发者指南（部分为改造前内容） |
-| `docs/AI_INTEGRATION_GUIDE.md` | 视觉/语言模型集成设想；**本期未接入 LLM** |
+| `docs/SPEC.md` | 需求与验收标准初稿 |
+| `README.md` | 快速入门 |
 | `AGENTS.md` | 项目结构、开发规范、测试命令 |
-| `collab-log/LOG.md` | 协作日志（含各阶段 prompt 原文） |
+| `collab-log/LOG.md` | 协作日志 |
 | `collab-log/transcripts/` | 会话导出、Git 历史、关键输出原文 |
 
 ## 许可证
