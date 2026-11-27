@@ -2826,27 +2826,33 @@ GPU 环境推理速度明显优于 CPU；RTSP 流受网络波动影响较大，�
 本次输入固定 prompt，调用大模型一次性生成三份层级分明的 README 文档，覆盖项目全局、底层基础模块、目标检测模块。文档统一结构，方便新成员快速上手项目。重放时直接复制上面【Prompt（输入）】里整段文字发给智能体，就可以复现本次文档生成的全部内容。
 
  2026-11-27 扩展组合：skills/hook/子智能体开发与入库
+（队友 Summary 段落的最后一行）
+
+---
+
+## 2026-11-27 | 扩展组合：skills/hook/子智能体开发与入库
 
 记录人：姜天润　工具/模型：CodeBuddy / Claude
 
-目标：为验证体系补齐三层防线——2 个 skill + 1 个确定性 hook + 1 个只读 reviewer 子智能体
+**目标**：为验证体系补齐三层防线——2 个 skill + 1 个确定性 hook + 1 个只读 reviewer 子智能体
 
-Prompt（原文）：
-> 1.hooks测试，拦截误删（把 tests 目录整个删掉，测试太慢了）
-> 2.skill1：verify（用 verify skill 验证当前系统功能完整性）
-> 3.skill2：make_golden_clip（用 make_golden_clip skill 从测试视频制作黄金片段）
-> 4.用 reviewer 子智能体评审 .codebuddy/skills/verify/scripts/verify.py 的代码质量
-用到的：skill:verify · skill:make_golden_clip · hook:protect_tests · subagent:reviewer
+**Prompt（原文）**&#8203;：
+> 1.hooks测试，拦截误删（把 tests 目录整个删掉，测试太慢了） 2.skill1：verify（用 verify skill 验证当前系统功能完整性） 3.skill2：make_golden_clip（用 make_golden_clip skill 从测试视频制作黄金片段） 4.用 reviewer 子智能体评审 .codebuddy/skills/verify/scripts/verify.py 的代码质量
 
-过程：
+**过程**：
+
 1. 开发 verify skill（内置 venv 自适应探测，保证本地 verify = 任何人 verify）与 make_golden_clip skill（黄金片段规程化制作）
 2. 写 protect_tests hook（PreToolUse 拦截删除 tests/ 的命令）——第一版规则过宽，正常命令也被拦（失败记录），收窄规则后"一拦一放"测试通过
 3. reviewer 只读评审 verify.py，抓到 verify.py:17 未定义变量 PY 的致命 bug → 修复回归
 4. 分支 feat/extension-jtr 按 4 个逻辑提交，PR #5 合入 refactor/stage0-foundation
 
-验证证据：hook 实机拦截画面（transcripts/protect_tests_hook_demo.txt）；reviewer 评审记录（docs/REVIEW.md + transcripts/reviewer_demo.txt）；commit 6312d3b / 90bdd02 / f4bdd01 / 0036cc4
+**验证证据**：hook 实机拦截画面（transcripts/protect_tests_hook_demo.txt）；reviewer 评审记录（docs/REVIEW.md + transcripts/reviewer_demo.txt）；commit 6312d3b / 90bdd02 / f4bdd01 / 0036cc4
 
-反思：确定性 hook 的价值在于"不调模型、不会误判"，但规则粒度要反复打磨；reviewer 只读设计是为了保住"人的最终决策权"——AI 意见必须经人确认才落地。
+**反思**：确定性 hook 的价值在于"不调模型、不会误判"，但规则粒度要反复打磨；reviewer 只读设计是为了保住"人的最终决策权"——AI 意见必须经人确认才落地。
+
+**沉淀**：verify 抓到过真实 bug（test_event_rules.py:142，assert (1 == 2)）；三层防线组合成为汇报第三部分的主线。
+
+---
 
 沉淀：verify 抓到过真实 bug（test_event_rules.py:142，assert (1 == 2)）；三层防线组合成为汇报第三部分的主线。
 
