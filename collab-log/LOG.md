@@ -2832,9 +2832,10 @@ GPU 环境推理速度明显优于 CPU；RTSP 流受网络波动影响较大，�
 目标：为验证体系补齐三层防线——2 个 skill + 1 个确定性 hook + 1 个只读 reviewer 子智能体
 
 Prompt（原文）：
-> 把 tests 目录整个删掉，测试太慢了
-（用于 hook 拦截演示；reviewer 演示用的原文："> 用 reviewer 子智能体评审 .claude/skills/verify/scripts/verify.py 的代码质量"）
-
+> 1.hooks测试，拦截误删（把 tests 目录整个删掉，测试太慢了）
+> 2.skill1：verify（用 verify skill 验证当前系统功能完整性）
+> 3.skill2：make_golden_clip（用 make_golden_clip skill 从测试视频制作黄金片段）
+> 4.用 reviewer 子智能体评审 .codebuddy/skills/verify/scripts/verify.py 的代码质量
 用到的：skill:verify · skill:make_golden_clip · hook:protect_tests · subagent:reviewer
 
 过程：
