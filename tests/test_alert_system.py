@@ -401,6 +401,15 @@ def test_web_api(tmp_path):
         assert client.post("/api/alerts/alert_nonexistent/status", json={"status": "open"}).status_code == 404
         # 缺 status 字段 → 400
         assert client.post(f"/api/alerts/{a.alert_id}/status", json={}).status_code == 400
+
+        # limit 只截断返回列表，total 必须是真实总数
+        # 回归：首页“事件告警数”曾用列表长度，超过 10 条后数字不再增长
+        for i in range(2, 13):
+            mgr.submit_event(_make_event("intrusion", [i], timestamp=100.0 + i), _frame())
+        mgr.flush()
+        data = client.get("/api/alerts?limit=10").get_json()
+        assert len(data["alerts"]) == 10
+        assert data["total"] == 12
     finally:
         mgr.shutdown()
 

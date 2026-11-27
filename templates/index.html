@@ -248,7 +248,7 @@
             
             // 系统状态
             let systemState = 'running';
-            let previousAlertCount = 0;
+            let previousAlertCount = null;
             
             // 图像加载处理
             videoElement.onload = function() {
@@ -310,7 +310,10 @@
                     .then(response => response.json())
                     .then(data => {
                         if (data && data.alerts) {
-                            unifiedAlertCountElement.textContent = data.alerts.length;
+                            // total 是筛选后的真实总数；列表只取前 10 条
+                            const unifiedTotal = (typeof data.total === 'number')
+                                ? data.total : data.alerts.length;
+                            unifiedAlertCountElement.textContent = unifiedTotal;
                             renderAlerts(data.alerts);
                         }
                     })
@@ -367,16 +370,20 @@
                     .then(data => {
                         fpsElement.textContent = data.fps.toFixed(1);
                         processedCountElement.textContent = data.processed_count;
-                        alertCountElement.textContent = data.alert_count;
+                        // 总告警数 = 传统危险行为告警 + 统一事件告警
+                        const legacyAlerts = Number(data.alert_count) || 0;
+                        const unifiedAlerts = Number(data.unified_alert_count) || 0;
+                        const totalAlerts = legacyAlerts + unifiedAlerts;
+                        alertCountElement.textContent = totalAlerts;
                         runningTimeElement.textContent = data.running_time;
                         
-                        // 检查是否有新告警
-                        if (data.alert_count > previousAlertCount) {
+                        // 检查是否有新告警（首次加载不弹提示）
+                        if (previousAlertCount !== null && totalAlerts > previousAlertCount) {
                             const now = new Date();
                             const timeStr = now.toLocaleTimeString();
-                            addAlert('危险行为', timeStr);
-                            previousAlertCount = data.alert_count;
+                            addAlert('新增告警 +' + (totalAlerts - previousAlertCount), timeStr);
                         }
+                        previousAlertCount = totalAlerts;
                         
                         // 更新系统状态
                         systemState = data.status.toLowerCase();

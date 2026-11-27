@@ -301,18 +301,25 @@ class AllInOneSystem:
         def stats():
             """统计信息API"""
             elapsed = time.time() - self.start_time
+            unified_alert_count = 0
+            alert_stats = None
+            if self.alert_manager is not None:
+                alert_stats = self.alert_manager.get_stats()
+                unified_alert_count = alert_stats.get("alerts", {}).get("total", 0)
             payload = {
                 'fps': self.fps,
                 'frame_count': self.frame_count,
                 'processed_count': self.processed_count,
+                # 传统危险行为告警数；首页“告警数”= alert_count + unified_alert_count
                 'alert_count': self.alert_count,
+                'unified_alert_count': unified_alert_count,
                 'running_time': f"{elapsed:.1f}秒",
                 'status': 'Running' if self.running else 'Stopped'
             }
             if self.detection_pipeline is not None:
                 payload['tracking'] = self.detection_pipeline.get_stats()
-            if self.alert_manager is not None:
-                payload['alerts'] = self.alert_manager.get_stats()
+            if alert_stats is not None:
+                payload['alerts'] = alert_stats
             return jsonify(payload)
 
         @self.app.route('/control', methods=['POST'])

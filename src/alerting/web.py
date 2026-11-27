@@ -38,10 +38,14 @@ def create_alert_blueprint(manager: Optional[AlertManager]) -> Blueprint:
         except ValueError:
             return jsonify({"error": "start/end 必须为数值时间戳"}), 400
 
-        alerts = manager.list_alerts(
+        # total 必须是筛选后的真实总数，不能被 limit 截断：
+        # 首页“事件告警数”曾经用返回列表长度，导致超过 10 条后数字不再增长。
+        matched = manager.list_alerts(
             event_type=event_type, track_id=track_id, status=status,
-            start=start, end=end, limit=limit)
-        return jsonify({"alerts": [a.to_dict() for a in alerts], "total": len(alerts)})
+            start=start, end=end, limit=None)
+        total = len(matched)
+        alerts = matched if limit is None or limit < 0 else matched[:limit]
+        return jsonify({"alerts": [a.to_dict() for a in alerts], "total": total})
 
     @bp.route("/api/alerts/stats", methods=["GET"])
     def alerts_stats():
