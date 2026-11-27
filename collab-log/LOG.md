@@ -2609,7 +2609,8 @@ Prompt（原文，全文）：
 
 ---
 
-## 2026-11-25｜接入公开数据集 PETS2009，补齐真实视频端到端评估
+## 2026-11-25｜#10接入公开数据集 PETS2009，补齐真实视频端到端评估
+记录人：李晓婷    工具/模型：OpenCode / DeepSeek V4.1 Flash
 
 **目标**：找到可公开下载、带人工标注的真实视频，完成检测召回、事件指标与帧率预算。
 
@@ -2650,18 +2651,6 @@ JPEG 帧流；新增回归测试。详见 `collab-log/bugs/BUG-005-web-index-500
 
 ---
 
-## 2026-11-25｜合并 hxy20040924 的修复分支
-
-- 来源分支：`xtli22/bug/ai-introduced-bug`（包含 `bugfix/flask-template-path`）
-- 内容：Flask 模板路径修复、告警冷却边界回归测试、`docs/BUG_RECORD.md`
-- 冲突：`src/all_in_one_system.py` 的 `init_web_server`。保留本分支的
-  `resolve_template_dir()` 辅助函数与回归测试，路径计算采用对方提交的
-  `os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'templates'))`，
-  行为与原修复一致。
-- 验证：`pytest -q` → 85 passed / 0 failed / 0 skipped（约 142s）
-- 安全备份：分支 `backup/pre-merge-hxy` 指向合并前 `72d338f`
-
----
 
 ## 2026-11-26｜SPEC 初稿后的需求澄清与修订
 
