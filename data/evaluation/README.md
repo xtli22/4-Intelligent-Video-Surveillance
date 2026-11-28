@@ -18,8 +18,9 @@
 
 PETS2009 原始数据来自公开镜像
 `https://github.com/neohanju/OnlineMCMTT`（`PETS2009.S2.L1.zip` 分卷），
-解压后取 `View_001` 帧序列编码为 mp4。`annotations/raw/` 与
-`videos/*.mp4` 体积较大，不进入 Git。
+解压后取 `View_001` 帧序列编码为 mp4。`annotations/raw/` 体积较大，
+不进入 Git；已编码的 `videos/PETS2009_S2L1_View001.mp4`（约 15 MB）
+已入库，克隆后无需重新编码即可复现。
 
 ### 准备 PETS2009 视频
 
@@ -42,7 +43,7 @@ PETS2009 原始数据来自公开镜像
 3. 解压，取 `PETS2009.S2.L1/View_001/frame_0000.jpg … frame_0794.jpg`；
 
 4. 用 OpenCV 以 25 FPS、768×576 编码为
-   `videos/PETS2009_S2L1_View001.mp4`（实测约 15.6 MB）；
+   `videos/PETS2009_S2L1_View001.mp4`（实测约 15 MB）；
 
 5. 将 `PETS2009-S2L1.xml` 放入 `annotations/raw/PETS/`（可从
    `github.com/crowdbotp/OpenTraj` 的 `datasets/PETS-2009/data/annotations/`

@@ -26,4 +26,6 @@ tests/fixtures/*.avi
 
 # 评估用大型原始数据（按 data/evaluation/README.md 自行下载/生成，不入库）
 data/evaluation/annotations/raw/
+# 视频默认不入库；已编码好的 PETS2009 S2L1 评估片段单独放行（约 15 MB）
 data/evaluation/videos/*.mp4
+!data/evaluation/videos/PETS2009_S2L1_View001.mp4
