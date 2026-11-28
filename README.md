@@ -358,10 +358,10 @@ venv\Scripts\python.exe -m evaluation.run_evaluation ^
 
 PETS2009 视频来自公开镜像 `github.com/neohanju/OnlineMCMTT`
 （`PETS2009.S2.L1.zip` 分卷），下载、合并、解压与编码步骤见
-`data/evaluation/README.md`。原始分卷和 `annotations/raw/` 体积较大，
-已在 `.gitignore` 中排除；编码后的
-`data/evaluation/videos/PETS2009_S2L1_View001.mp4`（约 15 MB）与
-转换后的标注、预测 JSON 一起入库，克隆后可直接复现评估。
+`data/evaluation/README.md`。原始压缩分卷不入库；`annotations/raw/` 下的
+CVML 标注、CAVIAR 视频与轨迹，以及编码后的
+`data/evaluation/videos/PETS2009_S2L1_View001.mp4`（约 15 MB）均已入库，
+克隆后可直接复现评估。
 
 ### 真实数据评估结果（PETS2009 S2L1）
 
@@ -523,9 +523,9 @@ git checkout -- src/alerting/deduplicator.py
    当前 `MotionFeatureManager` 返回 dict，光流主要用于可视化；未改动旧模块。
 5. **Web 页面不直接内嵌截图**：列表展示告警信息，截图通过
    `/api/alerts/<id>/screenshot` 单独访问。
-6. `output/`、`data/evaluation/annotations/raw/` 被 `.gitignore` 忽略：
-   运行产物与原始分卷不进入 Git；`data/evaluation/videos/` 下只入库
-   已编码的 PETS2009 S2L1 片段（约 15 MB）。
+6. `output/` 被 `.gitignore` 忽略，运行产物不进入 Git；评估数据
+   （`data/evaluation/annotations/raw/` 与 `videos/` 下的 PETS2009 片段）
+   已入库，原始压缩分卷仍需按文档自行下载。
 
 ## 文档
 

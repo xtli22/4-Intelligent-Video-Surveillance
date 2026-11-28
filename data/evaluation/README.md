@@ -18,9 +18,9 @@
 
 PETS2009 原始数据来自公开镜像
 `https://github.com/neohanju/OnlineMCMTT`（`PETS2009.S2.L1.zip` 分卷），
-解压后取 `View_001` 帧序列编码为 mp4。`annotations/raw/` 体积较大，
-不进入 Git；已编码的 `videos/PETS2009_S2L1_View001.mp4`（约 15 MB）
-已入库，克隆后无需重新编码即可复现。
+解压后取 `View_001` 帧序列编码为 mp4。`annotations/raw/` 下的 CVML 标注、
+CAVIAR 视频与轨迹，以及编码后的 `videos/PETS2009_S2L1_View001.mp4`
+（约 15 MB）均已入库；原始压缩分卷不进入 Git，克隆后无需重新下载即可复现。
 
 ### 准备 PETS2009 视频
 
