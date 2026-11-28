@@ -43,11 +43,40 @@
 
 ## 安装
 
-```bash
+创建虚拟环境（三种终端相同）：
+
+```text
 python -m venv venv
-venv\Scripts\activate
+```
+
+按所用终端激活：
+
+```bash
+# Git Bash
+source venv/Scripts/activate
+```
+
+```powershell
+# PowerShell
+.\venv\Scripts\Activate.ps1
+```
+
+```bat
+:: cmd
+venv\Scripts\activate.bat
+```
+
+激活后安装依赖（三种终端相同）：
+
+```text
 pip install -r requirements.txt
 ```
+
+> PowerShell 提示“禁止运行脚本”时，先执行
+> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`（只影响当前窗口）。
+> 不想激活也可以直接用解释器全路径：
+> Git Bash `venv/Scripts/python.exe -m pip install -r requirements.txt`，
+> PowerShell `.\venv\Scripts\python.exe -m pip install -r requirements.txt`。
 
 确认模型权重在项目根目录：
 
@@ -56,6 +85,10 @@ yolov8n.pt
 ```
 
 ## 快速开始
+
+> 命令块均标注适用终端：**Git Bash**、**PowerShell** 或 **cmd**。
+> 路径分隔符不要混用：Git Bash 用 `venv/Scripts/python.exe`，
+> PowerShell / cmd 用 `venv\Scripts\python.exe`。
 
 ### 1. 双击启动（推荐）
 
@@ -68,7 +101,7 @@ yolov8n.pt
 - 启用 `--enable_tracking`（会自动开启事件与告警）
 - 输出目录：`output/`
 
-### 2. Git Bash 命令行启动
+### 2. 命令行启动（Git Bash）
 
 摄像头完整版：
 
@@ -77,6 +110,10 @@ venv/Scripts/python.exe src/all_in_one_system.py \
   --source 0 --enable_tracking --track_device auto \
   --process_every 3 --output output
 ```
+
+> PowerShell 等价写法：把 `venv/Scripts/python.exe` 换成 `.\venv\Scripts\python.exe`，
+> 路径分隔符改成 `\`，行尾续行符 `\` 换成反引号 `` ` ``。
+> 未激活 venv 时，以下命令都按这个规则替换即可。
 
 视频文件（无界面跑固定帧数）：
 
@@ -101,7 +138,7 @@ venv/Scripts/python.exe src/all_in_one_system.py --source 0 --enable_tracking --
 > `--enable_tracking` 会同时打开 `--enable_ai` 与 `--enable_events`。
 > 只开 `--enable_events` 而没有跟踪时，事件规则拿不到轨迹，不会产生事件。
 >
-> 示例中的 `data\evaluation\videos\...` 与后续标注/预测 JSON 均为可复现路径；
+> 示例中的 `data/evaluation/videos/...` 与后续标注/预测 JSON 均为可复现路径；
 > 若尚未准备数据，按 `data/evaluation/README.md` 的说明下载转换。
 
 ### 3. 主要命令行参数
@@ -167,6 +204,10 @@ output/alerts/
 └── screenshots/  alert_<毫秒时间戳>_<短ID>.jpg
 ```
 
+> 记录目录由告警配置的 `output_dir` 决定（默认 `output/alerts`），与 `--output` 无关。
+> 例如 PETS2009 用的 `src/config/alert_config_pets2009.yaml` 指向
+> `output/evaluation/pets2009/alerts`。
+
 ## Web 界面与 API
 
 启动 `--web_interface` 后访问 `http://127.0.0.1:5000/`。页面展示 FPS、帧数、
@@ -174,8 +215,21 @@ output/alerts/
 
 > 必须通过 Flask 服务访问。直接双击打开 `templates/index.html`（`file://`）时
 > 没有后端接口，页面会提示“视频流连接失败”；此时页面会直接给出正确访问方式。
-> 启动示例：`venv\Scripts\python.exe -m all_in_one_system --source 0 --web_interface --headless`
-> （`PYTHONPATH=src`；`--web_port` 可改端口）。
+
+启动示例（`all_in_one_system` 是 `src/` 下的模块，必须把 `src` 加入 `PYTHONPATH`）：
+
+```powershell
+# PowerShell
+$env:PYTHONPATH = "src"
+.\venv\Scripts\python.exe -m all_in_one_system --source 0 --web_interface --headless
+```
+
+```bash
+# Git Bash
+PYTHONPATH=src venv/Scripts/python.exe -m all_in_one_system --source 0 --web_interface --headless
+```
+
+> `--web_port` 可改端口（默认 5000）。
 
 原有接口保持不变，新增告警接口：
 
@@ -260,8 +314,29 @@ PyTorch 显存 allocated 峰值 46 MB（reserved 58 MB，nvidia-smi 146 MB）。
 
 ### 运行评估
 
+`evaluation` 是 `src/` 下的包，必须先把 `src/` 加入 `PYTHONPATH`。
+
+```powershell
+# PowerShell
+$env:PYTHONPATH = "src"
+.\venv\Scripts\python.exe -m evaluation.run_evaluation `
+  --annotations data/evaluation/annotations/PETS2009_S2L1.json `
+  --predictions data/evaluation/predictions/PETS2009_S2L1.json `
+  --video-duration 31.8 --time-tolerance 1.0 `
+  --output output/evaluation/pets2009/event_metrics.json
+```
+
 ```bash
-:: 在项目根目录（cmd）
+# Git Bash
+PYTHONPATH=src venv/Scripts/python.exe -m evaluation.run_evaluation \
+  --annotations data/evaluation/annotations/PETS2009_S2L1.json \
+  --predictions data/evaluation/predictions/PETS2009_S2L1.json \
+  --video-duration 31.8 --time-tolerance 1.0 \
+  --output output/evaluation/pets2009/event_metrics.json
+```
+
+```bat
+:: cmd
 set PYTHONPATH=src
 venv\Scripts\python.exe -m evaluation.run_evaluation ^
   --annotations data/evaluation/annotations/PETS2009_S2L1.json ^
@@ -269,9 +344,6 @@ venv\Scripts\python.exe -m evaluation.run_evaluation ^
   --video-duration 31.8 --time-tolerance 1.0 ^
   --output output/evaluation/pets2009/event_metrics.json
 ```
-
-> PowerShell 用 `$env:PYTHONPATH="src"`；
-> `evaluation` 是包名，必须让 `src/` 在 `PYTHONPATH` 中。
 
 匹配规则：类型一致 + 时间窗重叠（可配容差）+ 可选类别 / 空间 IoU；
 严格一对一，一个真实事件不会被多个预测重复匹配。
@@ -339,6 +411,9 @@ venv\Scripts\python.exe -m evaluation.run_evaluation `
   --output output/evaluation/pets2009/event_metrics.json
 ```
 
+> 以上是 PowerShell（续行用反引号）。Git Bash 等价写法：把 `$env:PYTHONPATH = "src"`
+> 改成行首 `PYTHONPATH=src`，续行符换成 `\`，路径分隔符换成 `/`。
+
 ### 五类事件的覆盖情况
 
 | 事件类型 | 真实数据端到端 | 说明 |
@@ -349,7 +424,7 @@ venv\Scripts\python.exe -m evaluation.run_evaluation `
 | loitering | 规则级诊断 | CAVIAR，绕过检测、用人工轨迹验证规则（P 0.231 / R 1.0） |
 | gathering | 规则级诊断 | CAVIAR（P 0.5 / R 0.8） |
 
-> CAVIAR 只用于规则级诊断：其检测召回过低（系统默认 conf=0.4 时 0.6%–14.4%），
+> CAVIAR 只用于规则级诊断：系统默认 conf=0.4 时检测召回仅 0.6%–14.4%，
 > 端到端事件 Recall 为 0，不能作为五类事件的正式 KPI。
 
 ### 无标注时
@@ -359,24 +434,79 @@ venv\Scripts\python.exe -m evaluation.run_evaluation `
 
 ## 自动化测试
 
+在项目根目录运行。已激活 venv 时 `pytest -q` 在 Git Bash / PowerShell / cmd 都能用；
+未激活时用解释器全路径（下面三种写法等价）：
+
+```powershell
+# PowerShell
+.\venv\Scripts\python.exe -m pytest -q
+```
+
 ```bash
-pytest -q
+# Git Bash
+venv/Scripts/python.exe -m pytest -q
+```
+
+```bat
+:: cmd
+venv\Scripts\python.exe -m pytest -q
 ```
 
 - 只收集 `tests/`（`pytest.ini` 已设 `testpaths`），不会误跑 `test/` 下的旧手工脚本。
-- 最近一次全量：**85 passed / 0 failed / 0 skipped**（约 142s）。
+- 最近一次全量（2026-11-28）：**85 passed / 0 failed / 0 skipped**（实测 179 s）。
 - 真实 GPU 测试在**独立子进程**运行：Ultralytics 8.3.0 的 CPU 模式会设置
   `CUDA_VISIBLE_DEVICES=-1`，同进程会污染后续 GPU 测试。
-- `tests/test_e2e_cli.py` 会真正启动 `python -m all_in_one_system`（CPU、20 帧），
-  覆盖采集线程 → 检测/跟踪 → 事件 → 告警落盘 → 性能报告整条链路。
+- `tests/test_e2e_cli.py` 会真正启动 `python -m all_in_one_system`（CPU、20 帧、
+  `--process_scale 0.8`），覆盖采集线程 → 检测/跟踪 → 事件 → 告警落盘 → 性能报告
+  整条链路，同时作为 `process_scale < 1` 的回归（BUG-004）。
 
-按文件运行：
+按文件运行（venv 已激活；未激活时用上面的解释器全路径替换 `pytest`）：
 
 ```bash
+# Git Bash；同样的 pytest 命令在 PowerShell / cmd 也能用
 pytest tests/test_event_rules.py -q
 pytest tests/test_tracking.py -q
 pytest tests/test_alert_system.py -q
 ```
+
+### 冷却边界测试（`<` vs `<=`）
+
+冷却判断在 `src/alerting/deduplicator.py`：
+
+```python
+if last is not None and (now - last) < cooldown:
+```
+
+恰好等于冷却时间（差值 10 s）时应放行。把它改成 `<=` 会把边界也拦掉，是典型的变异测试用例。
+
+只跑边界这一条：
+
+```powershell
+# PowerShell
+.\venv\Scripts\python.exe -m pytest tests/test_alert_system.py::test_deduplicator_allows_event_at_exact_cooldown_boundary -v
+```
+
+```bash
+# Git Bash
+venv/Scripts/python.exe -m pytest tests/test_alert_system.py::test_deduplicator_allows_event_at_exact_cooldown_boundary -v
+```
+
+跑全部去重测试（7 条，需先激活 venv，三种终端通用）：
+
+```bash
+pytest tests/test_alert_system.py -q -k dedup
+```
+
+把 `<` 改成 `<=` 后再跑：边界这条失败（`assert False is True`，卡在 115 s），
+其余 6 条仍通过；还原后 7 条全过。撤销改动（Git Bash / PowerShell 通用）：
+
+```bash
+git checkout -- src/alerting/deduplicator.py
+```
+
+> 演示口径是固定窗口：100 s 允许、105 s 拦截、110 s 允许、115 s 允许。
+> 代码是滑动窗口，105 s 被拦截会刷新计时，所以真实调用在 110 s 仍拦截、115 s 才放行；
+> 单测因此只断言 100 / 105 / 115 三个点。
 
 ## 已知限制
 
@@ -400,6 +530,9 @@ pytest tests/test_alert_system.py -q
 |---|---|
 | `docs/SPEC.md` | 需求与验收标准初稿 |
 | `README.md` | 快速入门 |
+| `docs/BUG_RECORD.md` | Bug 修复过程记录（含人为注入 Bug 与回归） |
+| `docs/REVIEW.md` | 只读 reviewer 子智能体的评审记录 |
+| `data/evaluation/README.md` | PETS2009 / CAVIAR 数据准备与转换步骤 |
 | `AGENTS.md` | 项目结构、开发规范、测试命令 |
 | `collab-log/LOG.md` | 协作日志 |
 | `collab-log/transcripts/` | 会话导出、Git 历史、关键输出原文 |
