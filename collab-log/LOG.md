@@ -2453,49 +2453,9 @@ output/evaluation/final/
 
 ---
 
-## 2026-11-23 #08 阶段 5：视频时间戳、检测框闪烁、显存三口径
 
-记录人：李晓婷    工具/模型：OpenCode / DeepSeek V4.1 Flash
 
-目标：修复真实运行时才暴露的问题，让报告数字可信。
-
-Prompt（原文）：与 #07 是同一份阶段 5 任务书（#07 已完整保留，未删减）。本条对应其中「二、阶段 5A」这一段原文：
-
-```text
-开始前先检查：
-
-1. git status。
-2. 当前分支。
-3. 当前未提交文件。
-4. src/evaluation/ 下已有评估代码。
-5. src/monitoring/ 下已有性能监控代码。
-6. src/events/ 下五类事件规则。
-7. src/alerting/ 下告警系统。
-8. tests/ 下已有测试。
-9. output/ 下现有数据和报告。
-
-必须以实际源码为依据，不得根据之前的报告直接假设功能正确。
-```
-
-用到的：`tools:read/edit/write/shell` · `OpenCV 4.10` · `pytest`
-
-过程：
-
-1. 事件时间戳原用系统时间 → 改为视频时间轴 `frame_index / video_fps`；无 FPS 才回退系统时间。
-2. 每 3 帧检测导致中间帧框消失、画面闪烁 → 缓存 `_last_object_detections`，跳帧继续绘制（见 `BUG-002`）。
-3. 光流箭头坐标是浮点，`cv2.arrowedLine` 直接报错 → 绘制前 `int()` 取整（见 `BUG-003`）。
-4. 显存报告改为 `allocated` / `reserved` / `nvidia-smi` 三口径，不再混用。
-5. 被否决：继续调大 `PROCESS_EVERY` 掩盖 FPS —— 属于「跳帧掩盖性能问题」，任务书禁止。
-
-验证证据：端到端 60 帧采集、24 帧处理、丢帧率 0.4333；`end_to_end_fps 4.01`，光流 11.09ms、检测 10.43ms、事件 0.066ms、告警 1.13ms／提交 `67d9429`。
-
-反思：闪烁这类问题单元测试测不出来，只能靠肉眼 + 真实视频；报告里必须写清「端到端 4～10 FPS 受队列/GIL 限制」。
-
-沉淀：`BUG-002`、`BUG-003`；`performance_summary.csv` 固定三口径显存字段。
-
----
-
-## 2026-11-24 #09 补建 Git 历史 + 清理 + 全量验证
+## 2026-11-24 #08 补建 Git 历史 + 清理 + 全量验证
 
 记录人：李晓婷    工具/模型：OpenCode / DeepSeek V4.1 Flash
 
@@ -2539,7 +2499,7 @@ Prompt（原文）：
 
 ---
 
-## 2026-11-24 #10 AGENTS.md 与 collab-log 整理
+## 2026-11-24 #09 AGENTS.md 与 collab-log 整理
 
 记录人：李晓婷    工具/模型：OpenCode / DeepSeek V4.1 Flash
 
@@ -2576,18 +2536,6 @@ Prompt（原文）：
 
 ---
 
-## 附：材料位置
-
-| 材料                 | 路径                                                             |
-| ------------------ | -------------------------------------------------------------- |
-| 本日志                | `collab-log/LOG.md`                                            |
-| Bug 档案             | `collab-log/bugs/BUG-001`、`BUG-002`、`BUG-003`                  |
-| prompt 原文（逐字）      | `collab-log/transcripts/prompt_00` ～ `prompt_07`、`prompts.md`  |
-| 关键输出原文             | `collab-log/transcripts/key_outputs.md`                        |
-| Git 历史与改动清单        | `collab-log/transcripts/git_history.md`、`change_inventory.csv` |
-| 会话导出（替代 `/export`） | `collab-log/transcripts/session_export.md`                     |
-| 阶段 4 验收报告          | `collab-log/transcripts/stage4_acceptance_report.md`           |
-| 最终评估报告             | `output/evaluation/final/`（被 gitignore，未入库）                    |
 
 ---
 
@@ -2638,7 +2586,7 @@ JPEG 帧流；新增回归测试。详见 `collab-log/bugs/BUG-005-web-index-500
 ---
 
 
-## 2026-11-26｜SPEC 初稿后的需求澄清与修订
+## 2026-11-26｜#11 SPEC 初稿后的需求澄清与修订
 
 记录人：曲垚
 工具/模型：Codex / 模型名称未记录
@@ -2703,7 +2651,7 @@ Prompt（原文，选摘；非完整会话）：
 - 保留真实对话，作为需求澄清与汇报的过程证据。
 ---
 
-## 2026-11-26｜为项目生成三份分层 README 文档
+## 2026-11-26｜#12 为项目生成三份分层 README 文档
 
 记录人：周丽彤
 
@@ -2805,7 +2753,7 @@ GPU 环境推理速度明显优于 CPU；RTSP 流受网络波动影响较大，�
 
 ---
 
-## 2026-11-27 | 扩展组合：skills/hook/子智能体开发与入库
+## 2026-11-27 | #13 扩展组合：skills/hook/子智能体开发与入库
 
 记录人：姜天润　工具/模型：CodeBuddy / Claude
 
@@ -2829,7 +2777,7 @@ GPU 环境推理速度明显优于 CPU；RTSP 流受网络波动影响较大，�
 
 ---
 
-2026-11-25｜Bug复现、修复与回归验证
+2026-11-25｜#14 Bug复现、修复与回归验证
 
 记录人：何馨雨
 工具/模型：ChatGPT
