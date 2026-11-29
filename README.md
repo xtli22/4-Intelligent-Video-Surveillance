@@ -100,6 +100,7 @@ yolov8n.pt
 - 自动检测 CUDA，可用则加 `--use_gpu`
 - 启用 `--enable_tracking`（会自动开启事件与告警）
 - 输出目录：`output/`
+- Esc键退出
 
 ### 2. 命令行启动（Git Bash）
 
