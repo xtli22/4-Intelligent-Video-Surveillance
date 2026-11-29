@@ -141,7 +141,7 @@ git merge feature/new-feature
 pytest
 
 # 运行特定模块测试
-pytest test/test_motion_features.py
+pytest tests/test_event_rules.py
 
 # 生成测试覆盖率报告
 pytest --cov=src
@@ -149,11 +149,11 @@ pytest --cov=src
 
 ### 集成测试
 
-集成测试位于`test/integration`目录下：
+端到端集成测试位于 `tests/test_e2e_cli.py`，会真正启动主程序跑 20 帧：
 
 ```bash
 # 运行集成测试
-pytest test/integration
+pytest tests/test_e2e_cli.py
 ```
 
 ### 模拟数据

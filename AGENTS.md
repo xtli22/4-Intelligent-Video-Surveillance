@@ -26,7 +26,7 @@
 video-surveillance-ai-integration/
 ├── AGENTS.md                  # 项目说明与开发约定
 ├── README.md
-├── pytest.ini                 # testpaths=tests，排除 test/ 下的旧手工脚本
+├── pytest.ini                 # testpaths=tests
 ├── requirements.txt
 ├── run_all_in_one.bat         
 ├── yolov8n.pt                 # YOLOv8n 权重
@@ -47,7 +47,6 @@ video-surveillance-ai-integration/
 │   └── danger_recognizer.py   # 原有危险识别入口，保留
 │
 ├── tests/                     # pytest 自动化测试（含 fixtures/）
-├── test/                      # 旧手工脚本，pytest 不收集
 ├── templates/                 # Flask 页面
 │
 ├── docs/                      # 使用与开发文档

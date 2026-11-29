@@ -454,7 +454,7 @@ venv/Scripts/python.exe -m pytest -q
 venv\Scripts\python.exe -m pytest -q
 ```
 
-- 只收集 `tests/`（`pytest.ini` 已设 `testpaths`），不会误跑 `test/` 下的旧手工脚本。
+- 只收集 `tests/`（`pytest.ini` 已设 `testpaths`）。
 - 最近一次全量（2026-11-28）：**85 passed / 0 failed / 0 skipped**（实测 179 s）。
 - 真实 GPU 测试在**独立子进程**运行：Ultralytics 8.3.0 的 CPU 模式会设置
   `CUDA_VISIBLE_DEVICES=-1`，同进程会污染后续 GPU 测试。
